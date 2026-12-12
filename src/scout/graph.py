@@ -107,7 +107,9 @@ def build_persistent_graph(db_path: str = ".cache/scout.sqlite"):
     Path(db_path).parent.mkdir(parents=True, exist_ok=True)
     conn = sqlite3.connect(db_path, check_same_thread=False)
     saver = SqliteSaver(conn, serde=make_serde())
-    store = SqliteStore(sqlite3.connect(db_path.replace(".sqlite", "_store.sqlite"), check_same_thread=False))
+    # SqliteStore manages its own BEGIN/COMMIT, so its connection must be in autocommit mode.
+    store_conn = sqlite3.connect(db_path.replace(".sqlite", "_store.sqlite"), check_same_thread=False, isolation_level=None)
+    store = SqliteStore(store_conn)
     store.setup()
     return build_builder().compile(checkpointer=saver, store=store)
 
