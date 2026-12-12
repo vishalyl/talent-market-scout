@@ -1,0 +1,33 @@
+[project]
+name = "talent-market-scout"
+version = "0.1.0"
+description = "Human-in-the-loop LangGraph agent that turns a hiring request into an evidence-backed talent market brief."
+requires-python = ">=3.11"
+dependencies = [
+    "langgraph>=1.3,<2",
+    "langgraph-checkpoint-sqlite>=3.2,<4",
+    "langchain-core>=1.9,<2",
+    "langchain-anthropic>=1.9,<2",
+    "pydantic>=2.10,<3",
+    "httpx>=0.27",
+    "tenacity>=9",
+    "python-dotenv>=1",
+]
+
+[project.optional-dependencies]
+ui = ["streamlit>=1.40"]
+dev = ["pytest>=8", "respx>=0.21"]
+
+[project.scripts]
+scout = "scout.cli:main"
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
