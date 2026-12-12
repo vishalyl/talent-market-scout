@@ -1,0 +1,7 @@
+{
+  "dependencies": ["."],
+  "graphs": {
+    "talent_market_scout": "./src/scout/graph.py:graph"
+  },
+  "env": ".env"
+}
