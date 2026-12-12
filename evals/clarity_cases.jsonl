@@ -1,0 +1,12 @@
+{"request": "Data Analyst, Bangalore", "expected_clear": true}
+{"request": "Engineer, Texas", "expected_clear": false}
+{"request": "Senior Backend Engineer (Python), Austin", "expected_clear": true}
+{"request": "Analyst, London", "expected_clear": false}
+{"request": "Registered Nurse, Manchester", "expected_clear": true}
+{"request": "Consultant, India", "expected_clear": false}
+{"request": "Product Manager, Singapore", "expected_clear": true}
+{"request": "Designer", "expected_clear": false}
+{"request": "Warehouse Associate, Columbus, Ohio", "expected_clear": true}
+{"request": "Manager, Sydney", "expected_clear": false}
+{"request": "Civil Engineer, Pune", "expected_clear": true}
+{"request": "Machine Learning Engineer, remote", "expected_clear": false}

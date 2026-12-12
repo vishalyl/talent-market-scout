@@ -101,6 +101,13 @@ def rule_check(req: HiringRequest) -> ClarityAssessment:
     if not loc:
         amb.append("No location given.")
         questions.append(ClarifyingQuestion(question="Which city or region should we look at?", options=[]))
+    elif loc.lower() in {"remote", "anywhere", "worldwide", "global"}:
+        amb.append(f"'{loc}' does not say which country's job market to search.")
+        questions.append(ClarifyingQuestion(
+            question="Remote roles based in which country?",
+            options=["United States", "United Kingdom", "India", "Canada", "Australia"],
+        ))
+        assume.append("Searched remote roles in the United States.")
     elif loc.lower() in US_STATES or loc.lower() in BROAD_REGIONS:
         amb.append(f"'{loc}' spans several labour markets.")
         questions.append(ClarifyingQuestion(
