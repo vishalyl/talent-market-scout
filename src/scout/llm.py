@@ -27,6 +27,19 @@ class Backend(Protocol):
 
 
 def _chat_model(model: str, max_tokens: int = 8000, effort: str | None = None):
+    """Build a chat model for the configured provider (Anthropic, OpenAI or Google Gemini)."""
+    provider = config.LLM_PROVIDER
+    if provider == "openai":
+        from langchain_openai import ChatOpenAI
+
+        kw: dict[str, Any] = dict(model=model, timeout=120, max_retries=2)
+        if model.startswith(("gpt-5", "o")) and effort:
+            kw["reasoning_effort"] = "minimal" if effort == "low" else "low"
+        return ChatOpenAI(**kw)
+    if provider == "google":
+        from langchain_google_genai import ChatGoogleGenerativeAI
+
+        return ChatGoogleGenerativeAI(model=model, max_output_tokens=max_tokens, timeout=120, max_retries=2)
     from langchain_anthropic import ChatAnthropic
 
     kwargs: dict[str, Any] = dict(
@@ -41,6 +54,17 @@ def _chat_model(model: str, max_tokens: int = 8000, effort: str | None = None):
     return ChatAnthropic(**kwargs)
 
 
+def _structured_runnable(model_name: str, schema: type[BaseModel], effort: str | None):
+    chat = _chat_model(model_name, effort=effort)
+    if config.LLM_PROVIDER == "openai":
+        # function calling with non-strict schemas: our models have optional fields with defaults,
+        # which OpenAI's strict json_schema mode rejects. Pydantic still validates the result.
+        return chat.with_structured_output(schema, method="function_calling", strict=False)
+    # Anthropic: native JSON-schema output (forced tool_choice is rejected by current Claude models).
+    # Gemini: native response schema.
+    return chat.with_structured_output(schema, method="json_schema")
+
+
 MODEL_FOR_KIND = {
     "primary": lambda: config.PRIMARY_MODEL,
     "extraction": lambda: config.EXTRACTION_MODEL,
@@ -49,16 +73,23 @@ EFFORT_FOR_KIND = {"primary": "medium", "extraction": "low"}
 
 
 class AnthropicBackend:
+    """Real backend (name kept for history): works for any configured provider."""
+
     def structured(self, schema: type[T], messages: list[BaseMessage], kind: str) -> T:
         model_name = MODEL_FOR_KIND.get(kind, MODEL_FOR_KIND["primary"])()
         candidates = [model_name] + ([config.FALLBACK_MODEL] if config.FALLBACK_MODEL and config.FALLBACK_MODEL != model_name else [])
         last_err: Exception | None = None
         for name in candidates:
-            runnable = _chat_model(name, effort=EFFORT_FOR_KIND.get(kind)).with_structured_output(schema, method="json_schema")
+            runnable = _structured_runnable(name, schema, EFFORT_FOR_KIND.get(kind))
             msgs = list(messages)
             for attempt in range(2):
                 try:
-                    return runnable.invoke(msgs)
+                    result = runnable.invoke(msgs)
+                    if isinstance(result, dict):
+                        result = schema.model_validate(result)
+                    if result is None:
+                        raise ValueError("model returned no structured output")
+                    return result
                 except Exception as e:  # parse/validation/API errors
                     last_err = e
                     log.warning("structured output failed (model=%s attempt=%d): %s", name, attempt + 1, e)

@@ -84,7 +84,7 @@ copy .env.example .env          # macOS/Linux: cp .env.example .env
 ```
 
 Fill in `.env`:
-- `ANTHROPIC_API_KEY` from the Claude Console (console.anthropic.com).
+- **One** LLM key: `OPENAI_API_KEY` (platform.openai.com), `ANTHROPIC_API_KEY` (platform.claude.com) or `GOOGLE_API_KEY` (aistudio.google.com, free tier). The provider is detected from whichever key is set; models default per provider (see `config.py`) and can be overridden with `PRIMARY_MODEL` / `EXTRACTION_MODEL`.
 - `ADZUNA_APP_ID` and `ADZUNA_APP_KEY`: free key at developer.adzuna.com.
 - Optional: `LANGSMITH_TRACING=true` + `LANGSMITH_API_KEY` to trace every run.
 

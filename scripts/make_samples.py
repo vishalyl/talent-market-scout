@@ -1,8 +1,8 @@
-"""Generate the two required sample runs into samples/ using the REAL Adzuna API and Claude.
+"""Generate the two required sample runs into samples/ using the REAL Adzuna API and your configured LLM.
 
     python scripts/make_samples.py
 
-Requires ANTHROPIC_API_KEY, ADZUNA_APP_ID and ADZUNA_APP_KEY in .env. The ambiguous run answers the
+Requires an LLM key (OPENAI_API_KEY, ANTHROPIC_API_KEY or GOOGLE_API_KEY), ADZUNA_APP_ID and ADZUNA_APP_KEY in .env. The ambiguous run answers the
 clarifying questions with the scripted answers below (they are recorded in transcript.md).
 """
 from __future__ import annotations
@@ -24,7 +24,7 @@ SAMPLES = [
 
 
 def main() -> int:
-    missing = [k for k, v in {"ANTHROPIC_API_KEY": __import__("os").getenv("ANTHROPIC_API_KEY"),
+    missing = [k for k, v in {"an LLM API key": config.LLM_KEY_SET,
                               "ADZUNA_APP_ID": config.ADZUNA_APP_ID, "ADZUNA_APP_KEY": config.ADZUNA_APP_KEY}.items() if not v]
     if missing:
         print(f"Missing in .env: {', '.join(missing)}")

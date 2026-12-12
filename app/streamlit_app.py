@@ -276,12 +276,12 @@ with st.sidebar:
     st.session_state.user_id = st.text_input("User id (saved preferences)", value="default")
     st.checkbox("Review the search plan before searching", key="review_plan")
     st.button("New run", on_click=new_run, width='stretch')
-    if not config.ADZUNA_APP_ID or not os.getenv("ANTHROPIC_API_KEY"):
+    if not config.ADZUNA_APP_ID or not config.LLM_KEY_SET:
         missing = [n for n, ok in (("ADZUNA_APP_ID", bool(config.ADZUNA_APP_ID)),
-                                   ("ANTHROPIC_API_KEY", bool(os.getenv("ANTHROPIC_API_KEY")))) if not ok]
+                                   ("an LLM key (OPENAI/ANTHROPIC/GOOGLE_API_KEY)", config.LLM_KEY_SET)) if not ok]
         st.warning("Missing API keys: " + ", ".join(missing) + ". Set them in .env.")
     else:
-        st.success("API keys configured")
+        st.success(f"API keys configured · LLM: {config.LLM_PROVIDER} ({config.PRIMARY_MODEL})")
     with st.expander("How it works"):
         st.markdown(
             "1. **Intake**: parse the request and apply saved preferences\n"
