@@ -1,0 +1,52 @@
+---
+config:
+  flowchart:
+    curve: linear
+---
+graph TD;
+	__start__([<p>__start__</p>]):::first
+	intake(intake)
+	assess_clarity(assess_clarity)
+	ask_user(ask_user)
+	proceed_with_assumptions(proceed_with_assumptions)
+	cannot_search(cannot_search)
+	plan_search(plan_search)
+	review_plan(review_plan)
+	fetch_agent(fetch_agent)
+	tools(tools<hr/><small><em>__tools = search_jobs</em></small>)
+	collect(collect)
+	broaden(broaden)
+	analyze_batch(analyze_batch)
+	aggregate(aggregate)
+	write_brief(write_brief)
+	validate_brief(validate_brief)
+	render(render)
+	__end__([<p>__end__</p>]):::last
+	__start__ --> intake;
+	aggregate --> write_brief;
+	analyze_batch --> aggregate;
+	ask_user --> intake;
+	assess_clarity -.-> ask_user;
+	assess_clarity -.-> cannot_search;
+	assess_clarity -.-> plan_search;
+	assess_clarity -.-> proceed_with_assumptions;
+	broaden --> fetch_agent;
+	cannot_search --> render;
+	collect -.-> aggregate;
+	collect -.-> analyze_batch;
+	collect -.-> broaden;
+	fetch_agent -.-> collect;
+	fetch_agent -.-> tools;
+	intake --> assess_clarity;
+	plan_search -.-> fetch_agent;
+	plan_search -.-> review_plan;
+	proceed_with_assumptions --> plan_search;
+	review_plan --> fetch_agent;
+	tools --> fetch_agent;
+	validate_brief -.-> render;
+	validate_brief -.-> write_brief;
+	write_brief --> validate_brief;
+	render --> __end__;
+	classDef default fill:#f2f0ff,line-height:1.2
+	classDef first fill-opacity:0
+	classDef last fill:#bfb6fc
