@@ -116,6 +116,16 @@ python scripts/make_samples.py
 Outputs go to `runs/<timestamp>_<role-location>/`: `brief.json`, `brief.md`, `transcript.md` and `postings.jsonl`.
 Every `evidence_ids` value in the brief is a line in `postings.jsonl`.
 
+## Deploy (Streamlit Community Cloud)
+
+1. On share.streamlit.io choose this repo, branch `main`, main file `app/streamlit_app.py`, Python 3.12+.
+2. Under Advanced settings, Secrets, add the same keys as `.env` (TOML, e.g. `OPENAI_API_KEY = "..."`).
+   The app copies `st.secrets` into the environment before loading its config.
+3. Optional: set `SCOUT_ACCESS_CODE` so a public URL can't spend your LLM and Adzuna quota. Visitors must enter it first.
+
+`requirements.txt` installs the package itself (`.[ui]`), so the cloud uses the same dependencies as `pyproject.toml`.
+Checkpoints and the preference Store use SQLite under `.cache/`, which is ephemeral on Community Cloud (fine for a demo).
+
 ## Samples
 
 `samples/01_data_analyst_bangalore/` is a clear request that goes straight through.
