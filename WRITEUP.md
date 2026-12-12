@@ -20,8 +20,7 @@ A second choice keeps raw data away from the model. The `search_jobs` tool retur
 chooses titles, pages and `title_only`, with a hard cap on tool calls. Broadening is a deterministic ladder because it should
 be predictable and explainable.
 
-Models: Claude Sonnet 5.5 for judgement (clarity, planning, the fetch agent, the brief) and Haiku 5.5 for high-volume
-extraction. Both use native JSON-schema structured output, not forced tool calls, which current models reject.
+Models: OpenAI `gpt-5.4-mini` for judgement (clarity, planning, the fetch agent, the brief) and `gpt-5.4-nano` for high-volume extraction, behind a small provider layer (`llm.py`) that also supports Claude and Gemini. Structured output goes through Pydantic; a lenient base model coerces real-world LLM sloppiness (null lists, near-miss enum values) instead of failing whole batches.
 
 ## Human-in-the-loop
 **Pause 1 (clarification).** `assess_clarity` combines deterministic rules (one-word roles like "Engineer", US states,
@@ -41,13 +40,23 @@ one process can be resumed after a restart. I tested this by pausing in one proc
   can rest on few points. When the text doesn't state a period, I infer it from magnitude, which can misclassify (e.g. a
   monthly figure that looks like a low annual one).
 - **The outlook is a demand-side proxy.** There is no candidate-supply data. "Hard to fill" really means "high, fresh, long-open, agency-heavy demand."
-- **Relevance is an LLM call.** Borderline titles (BI Developer vs Data Analyst) can flip between runs. The "enough?" check uses
-  title-level verdicts, while the final count uses posting-level verdicts, so the two numbers can differ.
+- **Relevance is an LLM call.** Borderline titles (BI Developer vs Data Analyst) can flip between runs. In live runs the cheap
+  bulk extractor even rejected postings titled exactly "Data Analyst", so the title classifier now decides clear titles and
+  the extractor only rules on borderline ones.
+- **Sampling bias from title variants.** The sample is whatever the planned titles return. If the planner adds "Full Stack
+  Developer" for a Software Engineer request, that title can become the most common, and the recommended title follows the data.
 - **Location matching relies on Adzuna's `location.area`.** Inconsistent area data can drop or keep the wrong postings.
 - **The number validator** uses tolerances and ignores numbers ≤ 10, so a wrong small number could slip through. In the other
   direction it can be strict, and drop a correct insight phrased with unusual rounding.
-- **Evaluation coverage.** The eval harness exists, but my labelled set is small (12 clarity cases; extraction labels from one run), so the
-  accuracy numbers are indicative, not statistically strong.
+- **Evaluation coverage.** The clarity eval scores 12/12 on live OpenAI calls (it asks about "Engineer, Texas", "Analyst,
+  London", "Designer"; it does not ask about "Civil Engineer, Pune"), but 12 cases is indicative, not statistically strong.
+
+**Bugs that only real data exposed** (fixed, each with a regression test or guard): Adzuna's `what_exclude` matches whole
+descriptions, so excluding "business" removed nearly every Data Analyst posting (212 down to 6); exclusions now apply to titles only.
+Keyword search returns mostly other jobs, so the agent now searches title-first. `sort_by=date` made page 1 the newest postings
+only, inflating "posted in the last 7 days" to 94% (49% after the fix). And Adzuna's salary *estimates*, shown to the extractor,
+were copied back as "stated pay", inflating Texas pay disclosure from 25% to 93%. Estimates are now hidden, and a pay phrase
+counts only if it appears verbatim in the posting.
 
 ## What's next
 Full descriptions from a second API (e.g. a source with complete text) to fix the skill undercount; time trends via Adzuna's

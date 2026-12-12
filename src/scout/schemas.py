@@ -7,10 +7,12 @@ Three families:
 """
 from __future__ import annotations
 
+import types
+import typing
 from datetime import datetime
-from typing import Literal
+from typing import Any, Literal
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, model_validator
 
 Seniority = Literal["intern", "junior", "mid", "senior", "lead", "any"]
 WorkMode = Literal["remote", "hybrid", "onsite", "any"]
@@ -19,8 +21,56 @@ Confidence = Literal["High", "Medium", "Low"]
 OutlookRating = Literal["Favourable", "Competitive", "Hard to fill"]
 
 
+def _literal_values(ann: Any) -> tuple | None:
+    """Allowed values if the annotation is a Literal (or Optional[Literal]), else None."""
+    if typing.get_origin(ann) is Literal:
+        return typing.get_args(ann)
+    if typing.get_origin(ann) in (typing.Union, types.UnionType):
+        for a in typing.get_args(ann):
+            vals = _literal_values(a)
+            if vals:
+                return vals
+    return None
+
+
+def _is_list(ann: Any) -> bool:
+    return typing.get_origin(ann) is list or (
+        typing.get_origin(ann) in (typing.Union, types.UnionType) and any(typing.get_origin(a) is list for a in typing.get_args(ann))
+    )
+
+
+class Lenient(BaseModel):
+    """Base for models the LLM fills in. Real model output is messy: lists come back as null and enums
+    as near-misses ('day shift', 'Remote'). Instead of failing a whole batch, coerce: null list -> [],
+    case-insensitive enum match, otherwise the field default."""
+
+    @model_validator(mode="before")
+    @classmethod
+    def _coerce(cls, data: Any) -> Any:
+        if not isinstance(data, dict):
+            return data
+        data = dict(data)
+        for name, f in cls.model_fields.items():
+            if name not in data:
+                continue
+            v = data[name]
+            if v is None and _is_list(f.annotation):
+                data[name] = []
+                continue
+            allowed = _literal_values(f.annotation)
+            if allowed and v is not None and v not in allowed:
+                match = next((a for a in allowed if isinstance(v, str) and str(a).lower() == v.strip().lower()), None)
+                if match is not None:
+                    data[name] = match
+                else:
+                    data.pop(name)  # fall back to the default
+                    if f.is_required():
+                        data[name] = allowed[-1]
+        return data
+
+
 # ============================================================ request & clarification
-class HiringRequest(BaseModel):
+class HiringRequest(Lenient):
     """The hiring request, parsed from free text plus any clarifications."""
 
     role: str | None = Field(None, description="Job role as the user means it, e.g. 'Software Engineer'. None if not given.")
@@ -32,12 +82,12 @@ class HiringRequest(BaseModel):
     extra: str | None = Field(None, description="Any other useful detail (industry, must-have skill...).")
 
 
-class ClarifyingQuestion(BaseModel):
+class ClarifyingQuestion(Lenient):
     question: str = Field(description="One short, specific question.")
     options: list[str] = Field(default_factory=list, description="2-5 likely answers the user can pick from.")
 
 
-class ClarityAssessment(BaseModel):
+class ClarityAssessment(Lenient):
     is_clear: bool = Field(description="True if a useful job search can be run without asking anything.")
     ambiguities: list[str] = Field(default_factory=list, description="What is ambiguous and why it changes the search.")
     questions: list[ClarifyingQuestion] = Field(default_factory=list, description="1-3 questions, only when not clear. Never more than 3.")
@@ -50,7 +100,7 @@ class QA(BaseModel):
 
 
 # ============================================================ search
-class SearchPlan(BaseModel):
+class SearchPlan(Lenient):
     title_variants: list[str] = Field(description="2-5 job titles as employers write them, most common first.")
     where: str = Field(description="Location string for the jobs API, e.g. 'Austin', 'Texas', 'Bangalore'.")
     country_code: str = Field(description="Adzuna country code, e.g. 'us'.")
@@ -84,7 +134,7 @@ class Posting(BaseModel):
 
 
 # ============================================================ LLM extraction (map step)
-class PostingExtraction(BaseModel):
+class PostingExtraction(Lenient):
     posting_id: str = Field(description="Copy the id exactly as given.")
     is_relevant: bool = Field(description="Does this posting match the requested role (and seniority, if specified)?")
     skills: list[str] = Field(default_factory=list, description="Skills/tools explicitly mentioned. Do not infer from the title.")
@@ -94,12 +144,12 @@ class PostingExtraction(BaseModel):
     salary_in_text: str | None = Field(None, description="Verbatim pay phrase from the text, e.g. '$25-30/hr', 'Rs 6-8 LPA'.")
 
 
-class Theme(BaseModel):
+class Theme(Lenient):
     label: str = Field(description="A short recurring requirement or perk, e.g. 'rotational night shifts'.")
     posting_ids: list[str] = Field(description="Ids of postings in this batch that mention it.")
 
 
-class BatchExtraction(BaseModel):
+class BatchExtraction(Lenient):
     items: list[PostingExtraction]
     themes: list[Theme] = Field(default_factory=list, description="Up to 5 recurring themes in this batch.")
 
@@ -187,13 +237,13 @@ class MarketStats(BaseModel):
 
 
 # ============================================================ brief
-class InsightDraft(BaseModel):
+class InsightDraft(Lenient):
     statement: str = Field(description="One specific finding, quoting numbers only from the stats provided.")
     dimension: Literal["demand", "compensation", "skills", "other"]
     stat_ref: str = Field(description="The stats key this finding rests on, e.g. 'salary.median', 'skills:SQL', 'demand.pct_last_7d', 'themes:night shifts'.")
 
 
-class BriefDraft(BaseModel):
+class BriefDraft(Lenient):
     """The part of the brief the LLM writes. Numbers/evidence are filled by code afterwards."""
 
     summary: str = Field(description="2-3 sentences on the market for this role and location.")

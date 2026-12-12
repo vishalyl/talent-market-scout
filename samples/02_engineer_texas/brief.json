@@ -1,0 +1,614 @@
+{
+  "role": "Software Engineer",
+  "location": "Texas",
+  "generated_at": "2026-12-12T09:32:17.265892Z",
+  "status": "ok",
+  "summary": "Texas has a large and very active software engineering market, with 1,267 matching postings and 105 analysed in this sample. Hiring is spread across 85 employers, and the market is moving quickly, with 48.6% of postings added in the last 7 days and only 1.0% older than 30 days.",
+  "insights": [
+    {
+      "statement": "Demand is broad and active: 1,267 matching postings, with 105 analysed in the sample.",
+      "dimension": "demand",
+      "confidence": "High",
+      "evidence_count": 105,
+      "evidence_ids": [
+        "5964782497",
+        "5964887967",
+        "5966700113",
+        "5970617214",
+        "5970620074",
+        "5975947797",
+        "5977493084",
+        "5978874234",
+        "5983184885",
+        "5984485639"
+      ],
+      "stat_ref": "demand.total_market_count"
+    },
+    {
+      "statement": "The market is moving fast, with 48.6% of postings added in the last 7 days and 99.0% added in the last 30 days.",
+      "dimension": "demand",
+      "confidence": "High",
+      "evidence_count": 105,
+      "evidence_ids": [
+        "5964782497",
+        "5964887967",
+        "5966700113",
+        "5970617214",
+        "5970620074",
+        "5975947797",
+        "5977493084",
+        "5978874234",
+        "5983184885",
+        "5984485639"
+      ],
+      "stat_ref": "demand.pct_last_7d"
+    },
+    {
+      "statement": "There are 85 distinct employers competing for talent, so demand is spread across many hiring teams.",
+      "dimension": "demand",
+      "confidence": "High",
+      "evidence_count": 105,
+      "evidence_ids": [
+        "5964782497",
+        "5964887967",
+        "5966700113",
+        "5970617214",
+        "5970620074",
+        "5975947797",
+        "5977493084",
+        "5978874234",
+        "5983184885",
+        "5984485639"
+      ],
+      "stat_ref": "demand.n_distinct_employers"
+    },
+    {
+      "statement": "Only 18.1% of postings come from the top 5 employers, which suggests demand is fairly distributed rather than concentrated.",
+      "dimension": "demand",
+      "confidence": "High",
+      "evidence_count": 105,
+      "evidence_ids": [
+        "5964782497",
+        "5964887967",
+        "5966700113",
+        "5970617214",
+        "5970620074",
+        "5975947797",
+        "5977493084",
+        "5978874234",
+        "5983184885",
+        "5984485639"
+      ],
+      "stat_ref": "demand.top5_employer_share"
+    },
+    {
+      "statement": "Pay is well into six figures: the median posted salary is $142,390, with a $100,620 to $156,000 middle range.",
+      "dimension": "compensation",
+      "confidence": "Medium",
+      "evidence_count": 26,
+      "evidence_ids": [
+        "6000488072",
+        "6000392173",
+        "6000296256",
+        "5999247465",
+        "5998945558",
+        "5998828794",
+        "5997015107",
+        "5996667635",
+        "5996272986",
+        "5995909083"
+      ],
+      "stat_ref": "salary.median"
+    },
+    {
+      "statement": "Java leads the skills list at 20 postings, followed by React at 16 and Spring Boot at 15.",
+      "dimension": "skills",
+      "confidence": "Medium",
+      "evidence_count": 20,
+      "evidence_ids": [
+        "5964782497",
+        "5977493084",
+        "5989971809",
+        "5989972309",
+        "5989977512",
+        "5989978464",
+        "5989979811",
+        "5990067035",
+        "5993591617",
+        "5994891761"
+      ],
+      "stat_ref": "skills:Java"
+    },
+    {
+      "statement": "AWS and microservices are each requested in 11 postings, reinforcing a cloud-native backend profile.",
+      "dimension": "skills",
+      "confidence": "Medium",
+      "evidence_count": 11,
+      "evidence_ids": [
+        "5989979811",
+        "5990067035",
+        "5994891761",
+        "5995394379",
+        "5995394685",
+        "5996370105",
+        "5996667635",
+        "5998405533",
+        "6000213353",
+        "6000392173"
+      ],
+      "stat_ref": "skills:AWS"
+    }
+  ],
+  "recommendations": {
+    "job_title": "Full Stack Developer",
+    "salary_band": {
+      "low": 100620.0,
+      "high": 156000.0,
+      "currency": "USD",
+      "period": "year",
+      "basis": "middle 50% (P25-P75) of 26 employer-stated salaries, annualised"
+    },
+    "salary_band_note": null,
+    "lead_skills": [
+      "Java",
+      "React",
+      "Spring Boot",
+      "Angular",
+      "AWS",
+      "Microservices"
+    ]
+  },
+  "hiring_outlook": {
+    "rating": "Hard to fill",
+    "reason": "The baseline is already Hard to fill, supported by 1,267 matching postings, 85 employers competing, and 48.6% of postings appearing in the last 7 days.",
+    "baseline_rating": "Hard to fill",
+    "signals": {
+      "postings_analysed": 105,
+      "total_market_postings": 1267,
+      "distinct_employers": 85,
+      "pct_posted_last_7d": 0.486,
+      "share_open_over_30d": 0.01,
+      "top5_employer_share": 0.181,
+      "agency_share": 0.152,
+      "pay_disclosure_share": 0.248
+    }
+  },
+  "key_numbers": {
+    "relevant_postings_analysed": 105,
+    "total_matching_postings_in_market": 1267,
+    "share_posted_last_7_days": 0.486,
+    "distinct_employers": 85,
+    "salary_currency": "USD",
+    "salary_median_annual": 142390.0,
+    "salary_p25_annual": 100620.0,
+    "salary_p75_annual": 156000.0,
+    "pay_disclosure_share": 0.248,
+    "salaries_used": 26
+  },
+  "top_skills": [
+    {
+      "skill": "Java",
+      "count": 20,
+      "share": 0.19,
+      "posting_ids": [
+        "5964782497",
+        "5977493084",
+        "5989971809",
+        "5989972309",
+        "5989977512",
+        "5989978464",
+        "5989979811",
+        "5990067035",
+        "5993591617",
+        "5994891761",
+        "5996370105",
+        "5996576893",
+        "5996667635",
+        "5998945558",
+        "5999293779",
+        "5999838819",
+        "6000037799",
+        "6000213353",
+        "6000392173",
+        "6000488072"
+      ]
+    },
+    {
+      "skill": "React",
+      "count": 16,
+      "share": 0.152,
+      "posting_ids": [
+        "5964887967",
+        "5989970167",
+        "5989972309",
+        "5989977512",
+        "5989979811",
+        "5989980936",
+        "5990019083",
+        "5990067035",
+        "5991793055",
+        "5993591617",
+        "5994891761",
+        "5996370781",
+        "5996667635",
+        "5998945558",
+        "5999293779",
+        "6000392173"
+      ]
+    },
+    {
+      "skill": "Spring Boot",
+      "count": 15,
+      "share": 0.143,
+      "posting_ids": [
+        "5989971809",
+        "5989972309",
+        "5989978464",
+        "5989979811",
+        "5990067035",
+        "5991793055",
+        "5993591617",
+        "5994891761",
+        "5996667635",
+        "5998945558",
+        "5999293779",
+        "5999838819",
+        "6000037799",
+        "6000213353",
+        "6000488072"
+      ]
+    },
+    {
+      "skill": "Angular",
+      "count": 13,
+      "share": 0.124,
+      "posting_ids": [
+        "5970620074",
+        "5978874234",
+        "5989972309",
+        "5990019083",
+        "5990067035",
+        "5994891761",
+        "5996473627",
+        "5996576893",
+        "5996667635",
+        "5998545206",
+        "5998545427",
+        "6000037799",
+        "6000213563"
+      ]
+    },
+    {
+      "skill": "AWS",
+      "count": 11,
+      "share": 0.105,
+      "posting_ids": [
+        "5989979811",
+        "5990067035",
+        "5994891761",
+        "5995394379",
+        "5995394685",
+        "5996370105",
+        "5996667635",
+        "5998405533",
+        "6000213353",
+        "6000392173",
+        "6000488072"
+      ]
+    },
+    {
+      "skill": "Microservices",
+      "count": 11,
+      "share": 0.105,
+      "posting_ids": [
+        "5989971809",
+        "5989972309",
+        "5989978464",
+        "5990067035",
+        "5993591617",
+        "5994891761",
+        "5996370781",
+        "5996667635",
+        "5999838819",
+        "6000213353",
+        "6000488072"
+      ]
+    },
+    {
+      "skill": ".NET",
+      "count": 9,
+      "share": 0.086,
+      "posting_ids": [
+        "5966700113",
+        "5983184885",
+        "5984485639",
+        "5989976486",
+        "5989980936",
+        "5990019083",
+        "5996473627",
+        "5998545206",
+        "6000296256"
+      ]
+    },
+    {
+      "skill": "Python",
+      "count": 9,
+      "share": 0.086,
+      "posting_ids": [
+        "5964887967",
+        "5970617214",
+        "5977493084",
+        "5989977512",
+        "5990019083",
+        "5990437291",
+        "5995394379",
+        "5995394685",
+        "5996472803"
+      ]
+    },
+    {
+      "skill": "TypeScript",
+      "count": 9,
+      "share": 0.086,
+      "posting_ids": [
+        "5964887967",
+        "5975947797",
+        "5990019083",
+        "5994891761",
+        "5995394379",
+        "5995394685",
+        "5996667635",
+        "5999293779",
+        "6000213563"
+      ]
+    },
+    {
+      "skill": "C#",
+      "count": 6,
+      "share": 0.057,
+      "posting_ids": [
+        "5977493084",
+        "5983184885",
+        "5989976486",
+        "5989980936",
+        "5996473627",
+        "6000296256"
+      ]
+    },
+    {
+      "skill": "REST APIs",
+      "count": 6,
+      "share": 0.057,
+      "posting_ids": [
+        "5989972309",
+        "5989978464",
+        "5990067035",
+        "5994891761",
+        "6000213353",
+        "6000296256"
+      ]
+    },
+    {
+      "skill": "SQL",
+      "count": 6,
+      "share": 0.057,
+      "posting_ids": [
+        "5989978464",
+        "5989980936",
+        "5990019083",
+        "5994891761",
+        "5995394379",
+        "5995394685"
+      ]
+    },
+    {
+      "skill": "Git",
+      "count": 5,
+      "share": 0.048,
+      "posting_ids": [
+        "5989970167",
+        "5989971809",
+        "5989978464",
+        "5998052256",
+        "5998545427"
+      ]
+    },
+    {
+      "skill": "JavaScript",
+      "count": 5,
+      "share": 0.048,
+      "posting_ids": [
+        "5977493084",
+        "5989970167",
+        "5994891761",
+        "5996667635",
+        "6000296256"
+      ]
+    },
+    {
+      "skill": "Amazon ECS",
+      "count": 4,
+      "share": 0.038,
+      "posting_ids": [
+        "5994891761",
+        "5996667635",
+        "6000213353",
+        "6000392173"
+      ]
+    }
+  ],
+  "top_employers": [
+    {
+      "name": "Judge Group",
+      "count": 5,
+      "is_agency": true
+    },
+    {
+      "name": "Apex Systems",
+      "count": 4,
+      "is_agency": true
+    },
+    {
+      "name": "Jobot",
+      "count": 4,
+      "is_agency": false
+    },
+    {
+      "name": "Photon",
+      "count": 3,
+      "is_agency": false
+    },
+    {
+      "name": "Robert Half",
+      "count": 3,
+      "is_agency": true
+    },
+    {
+      "name": "Actalent",
+      "count": 2,
+      "is_agency": false
+    },
+    {
+      "name": "Charles Schwab",
+      "count": 2,
+      "is_agency": false
+    },
+    {
+      "name": "dbt Labs",
+      "count": 2,
+      "is_agency": false
+    },
+    {
+      "name": "Oracle",
+      "count": 2,
+      "is_agency": false
+    },
+    {
+      "name": "Red Cedar Consultancy",
+      "count": 2,
+      "is_agency": false
+    }
+  ],
+  "evidence": [
+    {
+      "id": "6000488072",
+      "title": "Senior Software Engineer",
+      "company": "Judge Group, Inc.",
+      "location": "The Colony, Denton County",
+      "created": "2026-12-11",
+      "url": "https://www.adzuna.com/land/ad/6000488072"
+    },
+    {
+      "id": "6000392173",
+      "title": "Hiring Lead Full Stack Developer (React  Java)",
+      "company": "INTELLIPLACERS, LLC",
+      "location": "Plano, Collin County",
+      "created": "2026-12-11",
+      "url": "https://www.adzuna.com/land/ad/6000392173"
+    },
+    {
+      "id": "6000296256",
+      "title": "Full Stack Developer(.Net)",
+      "company": "Tech Mahindra  Inc.",
+      "location": "Plano, Collin County",
+      "created": "2026-12-11",
+      "url": "https://www.adzuna.com/land/ad/6000296256"
+    },
+    {
+      "id": "6000213563",
+      "title": "Lead AWS Full Stack Developer (Hybrid Onsite)",
+      "company": "GSK Solutions Inc.",
+      "location": "Plano, Collin County",
+      "created": "2026-12-11",
+      "url": "https://www.adzuna.com/land/ad/6000213563"
+    },
+    {
+      "id": "6000213353",
+      "title": "AWS Software Engineer",
+      "company": "Tektree Systems Inc.",
+      "location": "Plano, Collin County",
+      "created": "2026-12-11",
+      "url": "https://www.adzuna.com/land/ad/6000213353"
+    },
+    {
+      "id": "6000037799",
+      "title": "JAVA FULL STACK DEVELOPER",
+      "company": "Talentrix AI INC",
+      "location": "Highland Park, Dallas",
+      "created": "2026-12-11",
+      "url": "https://www.adzuna.com/land/ad/6000037799"
+    },
+    {
+      "id": "5999838819",
+      "title": "Java Full Stack Developer",
+      "company": "HyrUS Inc.",
+      "location": "Highland Park, Dallas",
+      "created": "2026-12-11",
+      "url": "https://www.adzuna.com/land/ad/5999838819"
+    },
+    {
+      "id": "5999293779",
+      "title": "Senior Full Stack Developer",
+      "company": "Random Trees",
+      "location": "Highland Park, Dallas",
+      "created": "2026-12-11",
+      "url": "https://www.adzuna.com/land/ad/5999293779"
+    },
+    {
+      "id": "5999247465",
+      "title": "Staff Software Engineer Java/Backend/AI/Dispute Platform",
+      "company": "Visa",
+      "location": "Austin, Travis County",
+      "created": "2026-12-11",
+      "url": "https://www.adzuna.com/details/5999247465"
+    },
+    {
+      "id": "5998945558",
+      "title": "Senior Full Stack Developer",
+      "company": "Shrive Technologies LLC",
+      "location": "Texas, US",
+      "created": "2026-12-10",
+      "url": "https://www.adzuna.com/details/5998945558"
+    }
+  ],
+  "run_notes": {
+    "questions_and_answers": [
+      {
+        "question": "Which type of engineer are you looking for?",
+        "answer": "Software"
+      },
+      {
+        "question": "Which Texas location should I search?",
+        "answer": "All of Texas"
+      }
+    ],
+    "queries_run": [
+      "Software Engineer | where=Texas | us | 30d | p1 | title_only",
+      "Software Developer | where=Texas | us | 30d | p1 | title_only",
+      "Backend Software Engineer | where=Texas | us | 30d | p1 | title_only",
+      "Full Stack Developer | where=Texas | us | 30d | p1 | title_only"
+    ],
+    "search_retries": 0,
+    "postings_fetched": 165,
+    "postings_after_dedupe": 107,
+    "postings_relevant": 105,
+    "postings_analysed": 105,
+    "assumptions": [],
+    "data_caveats": [
+      "Job postings show employer demand only; there is no candidate-supply data, so the outlook is a demand-side proxy.",
+      "Adzuna returns description snippets (~500 characters), so skill counts likely understate how often skills are required.",
+      "Salary statistics use employer-stated pay only; job-board salary estimates are excluded.",
+      "9 hourly/monthly salaries converted to annual (hour x2080, day x260, month x12)",
+      "78 Adzuna-estimated salaries excluded",
+      "10 salaries parsed from posting text",
+      "1 outlier salaries dropped"
+    ],
+    "errors": [],
+    "notes": [
+      "Asked 2 clarifying question(s); 0 vague/empty answer(s).",
+      "Search plan: titles=['Software Engineer', 'Software Developer', 'Backend Software Engineer', 'Full Stack Developer'], where='Texas', country=us, last 30 days.",
+      "Fetch round 1: 165 new postings, 107 unique total, 0 outside the target area, 105 with relevant titles (+0 borderline).",
+      "Analysed 105 relevant postings: 26 with employer-stated pay, 15 top skills, 6 themes."
+    ]
+  }
+}

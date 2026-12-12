@@ -6,6 +6,8 @@ posting, salary normalisation, recency, employers, themes and outlook signals.
 """
 from __future__ import annotations
 
+import re
+
 import json
 import statistics
 from collections import Counter, defaultdict
@@ -34,8 +36,9 @@ from scout.state import BatchInput, ScoutState
 # ------------------------------------------------------------------ map
 def _posting_block(p: Posting) -> str:
     pay = ""
-    if p.salary_min or p.salary_max:
-        pay = f" | listed pay: {p.salary_min}-{p.salary_max}{' (estimated by job board)' if p.salary_is_predicted else ''}"
+    # Never show job-board *estimates* to the extractor: it would copy them back as if the ad stated them.
+    if (p.salary_min or p.salary_max) and not p.salary_is_predicted:
+        pay = f" | employer-stated pay: {p.salary_min}-{p.salary_max}"
     return f"[id={p.id}] {p.title} | {p.company or 'unknown company'} | {p.location}{pay}\n{p.description[:700]}"
 
 
@@ -63,6 +66,14 @@ def analyze_batch(inp: BatchInput) -> dict:
     missing = len(valid_ids) - len(items)
     return {"batch_results": [BatchResult(batch_id=inp["batch_id"], items=items, themes=themes,
                                           error=f"{missing} postings not returned by extractor" if missing else None)]}
+
+
+def _verbatim_pay(text: str | None, description: str) -> str | None:
+    """Keep an extracted pay phrase only if it really appears in the posting text (guards against hallucination)."""
+    if not text:
+        return None
+    norm = lambda x: re.sub(r"\s+", " ", x).strip().lower()
+    return text if norm(text) in norm(description) else None
 
 
 # ------------------------------------------------------------------ reduce helpers
@@ -133,20 +144,20 @@ def aggregate(state: ScoutState) -> dict:
             failed_batches += 1
             notes.append(f"Batch {r.batch_id} extraction failed ({r.error[:120]}); those postings counted by title only, without skills.")
 
-    # Relevant = LLM said relevant; if the extractor skipped a posting, fall back to the title verdict.
+    # Relevance: the title classifier (one focused call over unique titles) is authoritative for clear
+    # titles; the per-posting extractor only decides the borderline ones. Bulk extractors were measured to be
+    # inconsistent on relevance (rejecting postings titled exactly 'Data Analyst'), so they never veto a clear title.
     relevant: list[Posting] = []
     for i in candidate_ids:
         p = by_id[i]
+        verdict = tr.get(p.title, "borderline")
         ex = extraction.get(i)
-        if ex is not None:
-            if ex.is_relevant:
-                relevant.append(p)
-        elif tr.get(p.title) == "relevant":
+        if verdict == "relevant" or (verdict == "borderline" and ex is not None and ex.is_relevant):
             relevant.append(p)
     rel_ids = {p.id for p in relevant}
     n = len(relevant)
     if len(candidate_ids) - n:
-        notes.append(f"Extractor judged {len(candidate_ids) - n} of {len(candidate_ids)} candidate postings not relevant; excluded.")
+        notes.append(f"{len(candidate_ids) - n} of {len(candidate_ids)} candidate postings were borderline titles judged not relevant; excluded.")
     if len(state.get("relevant_ids", [])) > config.MAX_ANALYSED_POSTINGS:
         notes.append(f"Analysed the {config.MAX_ANALYSED_POSTINGS} most relevant/recent of {len(state['relevant_ids'])} candidate postings (cost cap).")
 
@@ -171,7 +182,7 @@ def aggregate(state: ScoutState) -> dict:
         SalaryRecord(
             posting_id=p.id, salary_min=p.salary_min, salary_max=p.salary_max, is_predicted=p.salary_is_predicted,
             period_hint=(extraction[p.id].salary_period_hint if p.id in extraction else "unknown"),
-            text=(extraction[p.id].salary_in_text if p.id in extraction else None),
+            text=_verbatim_pay(extraction[p.id].salary_in_text, p.description) if p.id in extraction else None,
         )
         for p in relevant
     ]

@@ -39,20 +39,23 @@ flowchart TD
 
 | Node | What it does | LLM? |
 |---|---|---|
-| `intake` | Parses free text into a typed `HiringRequest`; applies saved preferences from the Store | Sonnet |
-| `assess_clarity` | **Decision 1.** Rule checks (one-word roles, US states, missing fields) + an LLM judge | Sonnet |
+| `intake` | Parses free text into a typed `HiringRequest`; applies saved preferences from the Store | primary |
+| `assess_clarity` | **Decision 1.** Rule checks (one-word roles, US states, missing fields) + an LLM judge | primary |
 | `ask_user` | **Pause.** `interrupt()` with 1–3 questions; resumed by `Command(resume=...)` | no |
 | `proceed_with_assumptions` | After 2 vague rounds, continue and log assumptions | no |
-| `plan_search` | Title variants, location, date range, area filter | Sonnet |
+| `plan_search` | Title variants, location, date range, area filter | primary |
 | `review_plan` | Optional **second pause**: approve or edit the plan | no |
-| `fetch_agent` ⇄ `tools` | **Tool calling.** Model decides which `search_jobs` calls to make (titles, pages, title-only) | Sonnet |
-| `collect` | Pulls postings from tool artifacts, de-dupes, filters by location, classifies titles | Haiku |
+| `fetch_agent` ⇄ `tools` | **Tool calling.** Model decides which `search_jobs` calls to make (titles, pages, title-only) | primary |
+| `collect` | Pulls postings from tool artifacts, de-dupes, filters by location, classifies titles | extraction |
 | `broaden` | **Decision 2.** Deterministic widening ladder (dates, then titles, then location), max 2 | no |
-| `analyze_batch` × N | Parallel `Send` fan-out: relevance, skills, pay phrases, themes per posting | Haiku |
+| `analyze_batch` × N | Parallel `Send` fan-out: relevance, skills, pay phrases, themes per posting | extraction |
 | `aggregate` | **Pure Python:** salary median/IQR, disclosure share, recency, employers, skill counts | no* |
-| `write_brief` | Prose only, citing pre-computed `stat_ref`s | Sonnet |
+| `write_brief` | Prose only, citing pre-computed `stat_ref`s | primary |
 | `validate_brief` | **Decision 3.** Every insight must cite a real stat; every number must match one | no |
 | `render` | `brief.json`, `brief.md`, `transcript.md`, `postings.jsonl` (audit trail) | no |
+
+LLM column: **primary** = judgement model (default OpenAI `gpt-5.4-mini`), **extraction** = cheap bulk model (default `gpt-5.4-nano`).
+The provider is pluggable: OpenAI, Anthropic Claude or Google Gemini, picked from whichever key is in `.env`.
 
 \* small optional LLM calls to merge skill-name spellings and theme labels; all counting is done in code.
 
@@ -158,7 +161,7 @@ src/scout/
   render_md.py    JSON -> Markdown (template, no LLM)
 app/streamlit_app.py   web UI
 evals/                 clarity + extraction evals against hand labels
-tests/                 75 tests; fake LLM + fake API
+tests/                 81 tests; fake LLM + fake API
 ```
 
 ## Known limitations

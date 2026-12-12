@@ -33,8 +33,10 @@ def _chat_model(model: str, max_tokens: int = 8000, effort: str | None = None):
         from langchain_openai import ChatOpenAI
 
         kw: dict[str, Any] = dict(model=model, timeout=120, max_retries=2)
-        if model.startswith(("gpt-5", "o")) and effort:
-            kw["reasoning_effort"] = "minimal" if effort == "low" else "low"
+        if model.startswith(("gpt-5", "o")):
+            # Responses API: reasoning models accept tools + reasoning effort together there.
+            kw["use_responses_api"] = True
+            kw["reasoning"] = {"effort": "none" if effort == "low" else "low"}
         return ChatOpenAI(**kw)
     if provider == "google":
         from langchain_google_genai import ChatGoogleGenerativeAI

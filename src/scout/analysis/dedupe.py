@@ -26,7 +26,7 @@ def display_company(name: str | None) -> str:
     prev = None
     while prev != s:
         prev = s
-        s = _LEGAL_RE.sub("", s).strip(" ,.-")
+        s = _LEGAL_RE.sub("", s).strip(" ,.-–—|")
     return s or name.strip()
 
 

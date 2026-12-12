@@ -233,3 +233,14 @@ def test_tool_generic_error():
     assert msg.content.startswith("ERROR")
     assert "ValueError" in msg.content
     assert msg.artifact == []
+
+
+def test_exclude_never_removes_query_words(tmp_path):
+    import httpx, respx
+    from scout.tools.adzuna import AdzunaClient
+    c = AdzunaClient(app_id="x", app_key="y", cache_dir=tmp_path / "c", http=httpx.Client())
+    with respx.mock(assert_all_called=True) as m:
+        route = m.get(url__regex=r"https://api\.adzuna\.com/.*").respond(json={"count": 0, "results": []})
+        c.search(what="Data Analyst", where="Bangalore", country="in", exclude="Data Engineer, Data Scientist")
+        q = dict(route.calls[0].request.url.params)
+        assert q["what_exclude"] == "Engineer Scientist"

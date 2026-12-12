@@ -28,8 +28,8 @@ LLM_KEY_SET = any(os.getenv(k) for k in ("ANTHROPIC_API_KEY", "OPENAI_API_KEY", 
 # Per provider: (primary model for judgement, cheaper model for bulk extraction)
 DEFAULT_MODELS = {
     "anthropic": ("claude-sonnet-5-5", "claude-haiku-5-5"),
-    "openai": ("gpt-5-mini", "gpt-5-nano"),
-    "google": ("gemini-2.5-flash", "gemini-2.5-flash-lite"),
+    "openai": ("gpt-5.4-mini", "gpt-5.4-nano"),
+    "google": ("gemini-3.5-flash", "gemini-3.5-flash-lite"),
 }
 PRIMARY_MODEL = os.getenv("PRIMARY_MODEL", "") or DEFAULT_MODELS.get(LLM_PROVIDER, DEFAULT_MODELS["anthropic"])[0]
 EXTRACTION_MODEL = os.getenv("EXTRACTION_MODEL", "") or DEFAULT_MODELS.get(LLM_PROVIDER, DEFAULT_MODELS["anthropic"])[1]

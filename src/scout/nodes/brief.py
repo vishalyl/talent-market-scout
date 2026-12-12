@@ -158,8 +158,18 @@ def write_brief(state: ScoutState) -> dict:
 def _common_titles(state: ScoutState) -> list[str]:
     from collections import Counter
     by_id = {p.id: p for p in state.get("postings", [])}
-    c = Counter(by_id[i].title for i in state.get("relevant_ids", []) if i in by_id)
-    return [t for t, _ in c.most_common(8)]
+    titles = [by_id[i].title for i in state.get("relevant_ids", []) if i in by_id]
+    c = Counter(titles)
+    # Also count the core title once seniority/specialisation words are stripped, so 'Senior Software Engineer'
+    # and 'Software Engineer III' both vote for 'Software Engineer'.
+    core = Counter()
+    seniority = re.compile(r"\b(senior|sr\.?|junior|jr\.?|lead|principal|staff|associate|entry[- ]level|[ivx]{1,3}|\d)\b", re.I)
+    for t in titles:
+        base = re.split(r"\s[-–|(,/]\s?|\(", t)[0]
+        base = re.sub(r"\s+", " ", seniority.sub("", base)).strip(" -,")
+        if base:
+            core[base.title()] += 1
+    return [f"{t} ({n})" for t, n in core.most_common(5)] + [f"{t} ({n}, exact)" for t, n in c.most_common(5)]
 
 
 # ------------------------------------------------------------------ validate + assemble

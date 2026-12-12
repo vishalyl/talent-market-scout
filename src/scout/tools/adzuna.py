@@ -117,14 +117,20 @@ class AdzunaClient:
         params: dict[str, Any] = {
             "results_per_page": config.ADZUNA_RESULTS_PER_PAGE,
             "max_days_old": max_days_old,
-            "sort_by": "date",
+            # Default (relevance) ordering. sort_by=date would make page 1 the newest postings only and bias
+            # every recency statistic ("94% posted in the last 7 days").
             "content-type": "application/json",
         }
         params["title_only" if title_only else "what"] = what
         if where:
             params["where"] = where
         if exclude:
-            params["what_exclude"] = exclude
+            # Adzuna excludes any posting containing ANY of these words, so never exclude a word of the query itself
+            # (excluding "data engineer" would otherwise remove every "data analyst").
+            query_words = {w.lower() for w in what.split()}
+            words = [w for w in exclude.replace(",", " ").split() if w.lower() not in query_words]
+            if words:
+                params["what_exclude"] = " ".join(dict.fromkeys(words))
 
         cache_path = self._cache_path(country, page, params)
         cached = self._cache_get(cache_path)
@@ -172,7 +178,7 @@ def normalise(raw: dict, source_query: str = "") -> Posting:
         area=[str(a) for a in (loc.get("area") or [])],
         created=created,
         description=(raw.get("description") or "").strip(),
-        url=raw.get("redirect_url") or "",
+        url=(raw.get("redirect_url") or "").split("?")[0],  # drop utm params (they embed our Adzuna app id)
         salary_min=_to_float(raw.get("salary_min")),
         salary_max=_to_float(raw.get("salary_max")),
         salary_is_predicted=str(raw.get("salary_is_predicted", "0")) == "1",
@@ -219,7 +225,9 @@ def search_jobs(
         max_days_old: only postings newer than this many days.
         page: result page (50 per page). Ask for page 2+ only if page 1 was full and relevant.
         title_only: match the phrase in the job title only (more precise, fewer results).
-        exclude: space-separated words to exclude, e.g. "civil mechanical".
+        exclude: comma-separated title phrases to drop, e.g. "civil engineer, mechanical engineer".
+            Applied to job TITLES only (Adzuna's own exclude matches the whole description and
+            would remove almost everything).
 
     Returns a short summary for you. The full postings are stored automatically; do not repeat them.
     """
@@ -227,7 +235,7 @@ def search_jobs(
     try:
         data = get_client().search(
             what=what, where=where, country=country, page=page,
-            max_days_old=max_days_old, title_only=title_only, exclude=exclude,
+            max_days_old=max_days_old, title_only=title_only,
         )
     except AdzunaError as e:
         return f"ERROR for [{query}]: {e}. Try a simpler or different query, or stop if this keeps failing.", []
@@ -241,6 +249,12 @@ def search_jobs(
             postings.append(normalise(r, source_query=query))
         except Exception:
             continue
+    if exclude:
+        role_words = {w.lower() for w in what.split()}
+        phrases = [x.strip().lower() for x in exclude.split(",") if x.strip()]
+        phrases = [ph for ph in phrases if not set(ph.split()) <= role_words]
+        if phrases:
+            postings = [p for p in postings if not any(ph in p.title.lower() for ph in phrases)]
     titles = list(dict.fromkeys(p.title for p in postings))[:10]
     total = int(data.get("count") or 0)
     summary = (

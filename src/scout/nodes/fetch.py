@@ -167,8 +167,10 @@ def collect(state: ScoutState) -> dict:
 
     in_area = [p for p in all_postings if location_ok(p, plan)]
     n_loc_dropped = len(all_postings) - len(in_area)
-    excl = [w.lower() for t in plan.exclude_terms for w in t.split()]
-    in_area = [p for p in in_area if not any(w in p.title.lower() for w in excl)]
+    # Exclude whole phrases only ("civil engineer"), never single words shared with the role itself.
+    role_words = {w.lower() for w in (req.role or "").split()}
+    excl = [t.lower().strip() for t in plan.exclude_terms if t.strip() and not set(t.lower().split()) <= role_words]
+    in_area = [p for p in in_area if not any(phrase in p.title.lower() for phrase in excl)]
 
     known = dict(state.get("title_relevance", {}))
     unseen = sorted({p.title for p in in_area} - set(known))

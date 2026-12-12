@@ -120,3 +120,10 @@ def test_zero_postings_with_records_no_zero_division():
     s = compute_salary_stats([rec(1, 100000)], "USD", 0)
     assert s.disclosure_share == 0.0
     assert s.median == 100000
+
+
+def test_pay_text_must_be_verbatim():
+    from scout.nodes.analyze import _verbatim_pay
+    assert _verbatim_pay("$50-60/hr", "Pay:  $50-60/hr DOE") == "$50-60/hr"
+    assert _verbatim_pay("USD 100000-120000", "no pay mentioned") is None
+    assert _verbatim_pay(None, "x") is None
