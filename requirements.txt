@@ -1,0 +1,2 @@
+# Streamlit Community Cloud installs this file. Installs the package (src/scout) with the UI extra.
+.[ui]

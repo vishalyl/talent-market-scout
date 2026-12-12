@@ -15,6 +15,15 @@ import pandas as pd
 import streamlit as st
 from langgraph.types import Command
 
+# On Streamlit Community Cloud, keys live in st.secrets, not .env. Copy them into the environment
+# BEFORE importing scout.config, which reads os.environ at import time.
+try:
+    for _k, _v in st.secrets.items():
+        if isinstance(_v, (str, int, float, bool)) and _k not in os.environ:
+            os.environ[_k] = str(_v)
+except Exception:  # no secrets.toml locally: .env is used instead
+    pass
+
 from scout import config
 from scout.cli import STEP_LABELS
 from scout.context import ScoutContext
@@ -23,6 +32,20 @@ from scout.render_md import render_markdown
 from scout.schemas import MarketBrief
 
 st.set_page_config(page_title="Talent Market Scout", page_icon="🧭", layout="wide")
+
+# Optional access code: a public deployment spends the owner's LLM and Adzuna quota on every run.
+_ACCESS_CODE = os.getenv("SCOUT_ACCESS_CODE", "")
+if _ACCESS_CODE and not st.session_state.get("access_ok"):
+    st.title("Talent Market Scout")
+    st.caption("This demo runs live LLM and jobs-API calls. Enter the access code to continue.")
+    code = st.text_input("Access code", type="password")
+    if code:
+        if code == _ACCESS_CODE:
+            st.session_state.access_ok = True
+            st.rerun()
+        else:
+            st.error("Wrong access code.")
+    st.stop()
 
 OTHER = "Other (type below)"
 OUTLOOK_COLORS = {"Favourable": "#16a34a", "Competitive": "#ea580c", "Hard to fill": "#dc2626"}
