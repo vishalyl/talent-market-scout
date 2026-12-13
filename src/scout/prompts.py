@@ -97,6 +97,7 @@ For EVERY posting id below return one item:
 2. skills: skills, tools, technologies, certifications EXPLICITLY mentioned in the text. Do not infer
    skills from the title alone. Use the common English/tool name (e.g. 'SQL', 'Power BI', 'AutoCAD').
    No soft filler like 'team player' unless phrased as a real requirement (e.g. 'stakeholder management').
+   Perks and benefits (pension, uniform, bonus, parking) are never skills; they can be themes.
 3. seniority and work_mode only if stated or obvious from the title; else null.
 4. salary_period_hint: the pay period if the text says it; else 'unknown'.
 5. salary_in_text: copy the pay phrase verbatim if the text states pay (e.g. '$25-30/hr', 'Rs 6-8 LPA'); else null.
@@ -113,9 +114,16 @@ Map each raw skill to its most common industry name. Merge versions and spelling
 SKILL_CANDIDATES = """List the skills, tools, technologies and certifications that job postings for this role most often
 ask for. Role: {role} (seniority: {seniority}) in {location}.
 
-Return 12-16 short canonical names as employers write them (e.g. 'SQL', 'Power BI', 'Kubernetes', 'NCLEX', 'AutoCAD').
-Hard skills and certifications only, no soft skills, no job titles. Prefer names of 3+ characters.
-These are only candidates: each one will be counted against real postings, so cover the plausible range."""
+You also get skills an extractor saw in short posting snippets (may contain noise).
+- keep: the genuine ones from that list.
+- rejected: the noise from that list.
+- add: 8-12 MORE that this role commonly requires and that are not in keep. Always fill this.
+
+Use short canonical names as employers write them (e.g. 'SQL', 'Power BI', 'Kubernetes', 'NMC registration',
+'AutoCAD', 'Wound care'). Hard skills, tools, methods and certifications/licences only.
+Never include: perks or benefits (pension, uniform, bonus), shift patterns, soft skills, the profession itself
+('Nursing' for a nurse, 'Engineering' for an engineer), job titles, or generic office software unless central to the role.
+Prefer names of 3+ characters. These are only candidates: each one is counted against real postings."""
 
 THEME_MERGE = """You merge near-duplicate theme labels from different batches of job postings.
 

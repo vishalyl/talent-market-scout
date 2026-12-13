@@ -88,7 +88,13 @@ class SkillMap(BaseModel):
 
 
 class SkillCandidates(BaseModel):
-    skills: list[str] = Field(default_factory=list)
+    keep: list[str] = Field(default_factory=list, description="Genuine hard skills/certifications from the snippet list.")
+    add: list[str] = Field(default_factory=list, description="8-12 MORE hard skills/tools/certifications this role commonly requires, not already in keep.")
+    rejected: list[str] = Field(default_factory=list, description="Snippet items dropped as noise (perks, the profession itself, soft skills).")
+
+    @property
+    def skills(self) -> list[str]:
+        return self.keep + self.add
 
 
 class ThemeGroups(BaseModel):
@@ -183,9 +189,12 @@ def aggregate(state: ScoutState) -> dict:
     snippet_skills = skills
     skill_basis, skill_base = "snippets", 0
     if n:
+        seen_in_snippets = [s.skill for s in skills[:12]]
         cand, _ = safe_structured(SkillCandidates, prompts.SKILL_CANDIDATES.format(
-            role=req.role, seniority=req.seniority, location=req.location), "List the candidates.", kind="extraction")
-        names = clean_candidates([s.skill for s in skills[:8]] + (cand.skills if cand else []))
+            role=req.role, seniority=req.seniority, location=req.location),
+            "Skills seen in snippets: " + json.dumps(seen_in_snippets, ensure_ascii=False), kind="primary")
+        # The LLM filters the snippet noise; fall back to the snippet list only if the call failed.
+        names = clean_candidates(cand.skills if cand and cand.skills else seen_in_snippets)
         title = (plan.title_variants[0] if plan.title_variants else req.role) or ""
         base, market, errs = measure_market_skills(get_client(), title.lower(), plan.where, plan.country_code,
                                                    plan.max_days_old, names, relevant)
