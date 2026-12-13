@@ -33,20 +33,6 @@ from scout.schemas import MarketBrief
 
 st.set_page_config(page_title="Talent Market Scout", page_icon="🧭", layout="wide")
 
-# Optional access code: a public deployment spends the owner's LLM and Adzuna quota on every run.
-_ACCESS_CODE = os.getenv("SCOUT_ACCESS_CODE", "")
-if _ACCESS_CODE and not st.session_state.get("access_ok"):
-    st.title("Talent Market Scout")
-    st.caption("This demo runs live LLM and jobs-API calls. Enter the access code to continue.")
-    code = st.text_input("Access code", type="password")
-    if code:
-        if code == _ACCESS_CODE:
-            st.session_state.access_ok = True
-            st.rerun()
-        else:
-            st.error("Wrong access code.")
-    st.stop()
-
 OTHER = "Other (type below)"
 OUTLOOK_COLORS = {"Favourable": "#16a34a", "Competitive": "#ea580c", "Hard to fill": "#dc2626"}
 
@@ -318,6 +304,18 @@ with st.sidebar:
 
 st.title("Talent Market Scout")
 st.caption("Evidence-backed hiring market briefs for a role and location.")
+
+EXAMPLES = ["Data Analyst, Bangalore", "Engineer, Texas", "Registered Nurse, London", "Python Developer, remote"]
+
+
+def use_example(text: str) -> None:
+    st.session_state.request_text = text
+
+
+ex_cols = st.columns(len(EXAMPLES) + 1)
+ex_cols[0].caption("Try an example:")
+for col, ex in zip(ex_cols[1:], EXAMPLES):
+    col.button(ex, on_click=use_example, args=(ex,), width='stretch')
 
 with st.form("request_form"):
     req_text = st.text_input("Hiring request", key="request_text",

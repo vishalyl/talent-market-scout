@@ -6,7 +6,7 @@ are open, what they pay, which skills employers want, and how hard the role will
 **Every number in the brief is computed in code from real postings, and each insight carries
 the IDs of the postings behind it.**
 
-**Live demo:** https://joveo-talent-scout.streamlit.app (access code: `joveo-scout-2026`, which protects the API quota)
+**Live demo:** https://joveo-talent-scout.streamlit.app (open, no login: try "Data Analyst, Bangalore" or the ambiguous "Engineer, Texas")
 
 ```
 "Engineer, Texas"  ──►  🤖 "Which kind of engineer? All of Texas or one city?"  ──►  you answer
@@ -123,7 +123,6 @@ Every `evidence_ids` value in the brief is a line in `postings.jsonl`.
 1. On share.streamlit.io choose this repo, branch `main`, main file `app/streamlit_app.py`, Python 3.12+.
 2. Under Advanced settings, Secrets, add the same keys as `.env` (TOML, e.g. `OPENAI_API_KEY = "..."`).
    The app copies `st.secrets` into the environment before loading its config.
-3. Optional: set `SCOUT_ACCESS_CODE` so a public URL can't spend your LLM and Adzuna quota. Visitors must enter it first.
 
 `requirements.txt` installs the package itself (`.[ui]`), so the cloud uses the same dependencies as `pyproject.toml`.
 Checkpoints and the preference Store use SQLite under `.cache/`, which is ephemeral on Community Cloud (fine for a demo).
