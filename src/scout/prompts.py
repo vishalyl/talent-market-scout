@@ -110,6 +110,13 @@ Map each raw skill to its most common industry name. Merge versions and spelling
 ('Python 3' -> 'Python', 'MS-Excel' -> 'Excel'). Keep genuinely different tools separate
 (Power BI is not Tableau; Java is not JavaScript). Return one entry per raw skill."""
 
+SKILL_CANDIDATES = """List the skills, tools, technologies and certifications that job postings for this role most often
+ask for. Role: {role} (seniority: {seniority}) in {location}.
+
+Return 12-16 short canonical names as employers write them (e.g. 'SQL', 'Power BI', 'Kubernetes', 'NCLEX', 'AutoCAD').
+Hard skills and certifications only, no soft skills, no job titles. Prefer names of 3+ characters.
+These are only candidates: each one will be counted against real postings, so cover the plausible range."""
+
 THEME_MERGE = """You merge near-duplicate theme labels from different batches of job postings.
 
 Group labels that mean the same thing and give each group a short canonical label.
@@ -129,8 +136,11 @@ Rules:
 5. summary: 2-3 sentences, plain English, about this role in this location.
 6. recommended_job_title: the most common core title in common_titles (counts in brackets), with a seniority
    prefix only if the client asked for a seniority. Do not pick a niche variant.
-7. lead_skills: 3-6 skills picked only from top_skills, most important first.
+7. lead_skills: 3-6 skills picked only from top_skills, most important first. Read 'skill_basis' to describe skill
+   shares correctly (e.g. 'SQL appears in 48% of the 63 Data Analyst postings'); never write 'market-base'.
 8. outlook_rating: Favourable / Competitive / Hard to fill. Start from the baseline rating and its reasons;
    you may change it only with a clear reason from the signals. outlook_reason: one line citing signals.
 9. If data is thin (few postings or broadened search), say so plainly in the summary.
+10. Skip trivial insights (e.g. 'most postings are in the requested city'). Every insight should help a recruiter
+    decide on title, pay, skills or urgency. If fewer than 5 salaries exist, do not present a median as market pay.
 {feedback}"""

@@ -17,6 +17,9 @@ from pydantic import BaseModel, Field
 
 from scout import config, prompts
 from scout.analysis.dedupe import is_agency, normalize_company, top_employers
+from scout.analysis.market_skills import clean_candidates
+from scout.analysis.market_skills import measure as measure_market_skills
+from scout.tools.adzuna import get_client
 from scout.analysis.outlook import compute_outlook
 from scout.analysis.salary import SalaryRecord, compute_salary_stats
 from scout.analysis.skills import count_skills, unknown_skills
@@ -82,6 +85,10 @@ class SkillMap(BaseModel):
         raw: str
         canonical: str
     items: list[Entry] = Field(default_factory=list)
+
+
+class SkillCandidates(BaseModel):
+    skills: list[str] = Field(default_factory=list)
 
 
 class ThemeGroups(BaseModel):
@@ -173,6 +180,22 @@ def aggregate(state: ScoutState) -> dict:
         elif err:
             notes.append("Skill-name normalisation LLM failed; used the built-in alias map only.")
     skills = count_skills(per_posting, n, extra_map=extra_map, top_n=15)
+    snippet_skills = skills
+    skill_basis, skill_base = "snippets", 0
+    if n:
+        cand, _ = safe_structured(SkillCandidates, prompts.SKILL_CANDIDATES.format(
+            role=req.role, seniority=req.seniority, location=req.location), "List the candidates.", kind="extraction")
+        names = clean_candidates([s.skill for s in skills[:8]] + (cand.skills if cand else []))
+        title = (plan.title_variants[0] if plan.title_variants else req.role) or ""
+        base, market, errs = measure_market_skills(get_client(), title.lower(), plan.where, plan.country_code,
+                                                   plan.max_days_old, names, relevant)
+        notes += errs[:3]
+        if market:
+            skills, skill_basis, skill_base = market, "market", base
+            notes.append(f"Skill demand measured market-wide: {len(names)} candidate skills counted against all "
+                         f"{base} '{title}' postings via Adzuna full-text search (snippets alone undercount).")
+        elif base:
+            notes.append(f"Only {base} postings for the market-wide skill count; skills come from snippets.")
 
     # ---- salary
     currency = config.COUNTRY_CURRENCY.get(plan.country_code, "USD")
@@ -217,7 +240,8 @@ def aggregate(state: ScoutState) -> dict:
     themes, tnotes = merge_themes(results, rel_ids)
     notes += tnotes
     outlook = compute_outlook(demand, salary, skills)
-    stats = MarketStats(demand=demand, salary=salary, skills=skills, themes=themes, outlook=outlook,
+    stats = MarketStats(demand=demand, salary=salary, skills=skills, skill_basis=skill_basis, skill_base=skill_base,
+                        snippet_skills=snippet_skills, themes=themes, outlook=outlook,
                         broadened=state.get("broaden_level", 0) > 0)
     notes.append(f"Analysed {n} relevant postings: {salary.n_disclosed} with employer-stated pay, {len(skills)} top skills, {len(themes)} themes.")
     return {"stats": stats, "run_notes": notes}

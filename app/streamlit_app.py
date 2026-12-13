@@ -56,6 +56,21 @@ def money(v, cur="") -> str:
     return "n/a" if v is None else f"{cur} {v:,.0f}".strip()
 
 
+SYMBOLS = {"USD": "$", "GBP": "£", "EUR": "€", "INR": "₹", "AUD": "A$", "CAD": "C$", "SGD": "S$", "NZD": "NZ$"}
+
+
+def compact(v, cur="") -> str:
+    """Short money for metric tiles: ₹14.5L, $142k, £1.2M."""
+    if v is None:
+        return "n/a"
+    sym = SYMBOLS.get(cur, f"{cur} " if cur else "")
+    if cur == "INR":
+        return f"{sym}{v / 1e5:.1f}L"
+    if v >= 1e6:
+        return f"{sym}{v / 1e6:.2f}M"
+    return f"{sym}{v / 1e3:.0f}k"
+
+
 def pct(v) -> str:
     return "n/a" if v is None else f"{float(v) * 100:.0f}%"
 
@@ -193,11 +208,16 @@ def show_brief(brief: MarketBrief) -> None:
 
     k = brief.key_numbers
     cur = k.get("salary_currency") or ""
+    n_sal = int(k.get("salaries_used") or 0)
+    enough_pay = n_sal >= config.MIN_SALARIES_FOR_BAND
     cols = st.columns(5)
-    cols[0].metric("Relevant postings analysed", k.get("relevant_postings_analysed", "n/a"))
-    cols[1].metric("Median salary (annual)", money(k.get("salary_median_annual"), cur))
-    cols[2].metric("P25 - P75", f"{money(k.get('salary_p25_annual'))} - {money(k.get('salary_p75_annual'))}")
-    cols[3].metric("Pay disclosed", pct(k.get("pay_disclosure_share")))
+    cols[0].metric("Postings analysed", k.get("relevant_postings_analysed", "n/a"),
+                   help=f"Relevant postings read in detail, out of {k.get('total_matching_postings_in_market', 'n/a')} matching in the market.")
+    cols[1].metric("Median pay (annual)", compact(k.get("salary_median_annual"), cur) if enough_pay else "n/a",
+                   help=f"Employer-stated salaries only ({n_sal} found). Shown when there are at least {config.MIN_SALARIES_FOR_BAND}.")
+    cols[2].metric("P25 – P75", f"{compact(k.get('salary_p25_annual'), cur)} – {compact(k.get('salary_p75_annual'), cur)}"
+                   if enough_pay else "n/a", help="Middle 50% of employer-stated annual pay.")
+    cols[3].metric("Pay disclosed", pct(k.get("pay_disclosure_share")), help=f"{n_sal} postings state pay.")
     cols[4].metric("Distinct employers", k.get("distinct_employers", "n/a"))
 
     if brief.insights:
@@ -221,9 +241,17 @@ def show_brief(brief: MarketBrief) -> None:
     with left:
         if brief.top_skills:
             st.subheader("Top skills")
-            df = pd.DataFrame({"skill": [s.skill for s in brief.top_skills[:15]],
-                               "postings": [s.count for s in brief.top_skills[:15]]}).set_index("skill")
-            st.bar_chart(df, horizontal=True)
+            base = k.get("skill_base_postings")
+            if k.get("skill_basis") == "market":
+                st.caption(f"Share of all {base} postings with this title whose full description mentions the skill "
+                           "(Adzuna full-text count).")
+            else:
+                st.caption(f"Mentions in the short snippets of {base} analysed postings (undercounts).")
+            st.dataframe(pd.DataFrame([{"Skill": s.skill, "Share": s.share * 100, "Postings": s.count}
+                                       for s in brief.top_skills[:15]]),
+                         column_config={"Share": st.column_config.ProgressColumn("Share", format="%.0f%%",
+                                                                                min_value=0, max_value=100)},
+                         hide_index=True, width='stretch')
     with right:
         if brief.top_employers:
             st.subheader("Top employers")

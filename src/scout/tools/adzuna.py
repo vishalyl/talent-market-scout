@@ -132,6 +132,29 @@ class AdzunaClient:
             if words:
                 params["what_exclude"] = " ".join(dict.fromkeys(words))
 
+        return self._fetch(country, page, params)
+
+    def count(self, title: str, where: str, country: str, phrase: str | None = None, max_days_old: int = 30) -> int:
+        """Market-wide number of postings whose TITLE matches `title` and whose FULL TEXT contains `phrase`.
+
+        Adzuna searches the complete description server-side, while the API only returns 500-character
+        snippets. A count query (1 result per page) therefore measures skill demand across the whole
+        market instead of guessing from truncated text.
+        """
+        country = (country or "").lower().strip()
+        if country not in config.SUPPORTED_COUNTRIES:
+            raise AdzunaError(f"country '{country}' is not covered by Adzuna")
+        if not self.app_id or not self.app_key:
+            raise AdzunaError("Adzuna credentials missing")
+        params: dict[str, Any] = {"results_per_page": 1, "max_days_old": max_days_old,
+                                  "title_only": title, "content-type": "application/json"}
+        if phrase:
+            params["what_phrase"] = phrase
+        if where:
+            params["where"] = where
+        return int(self._fetch(country, 1, params).get("count") or 0)
+
+    def _fetch(self, country: str, page: int, params: dict[str, Any]) -> dict:
         cache_path = self._cache_path(country, page, params)
         cached = self._cache_get(cache_path)
         if cached is not None:

@@ -60,6 +60,8 @@ def stat_refs(stats: MarketStats) -> dict[str, dict[str, Any]]:
             add(f"salary.{k}", getattr(s, k), s.n_disclosed, s.evidence_ids)
     add("salary.disclosure_share", s.disclosure_share, d.n_analysed, s.evidence_ids)
     add("salary.n_disclosed", s.n_disclosed, d.n_analysed, s.evidence_ids)
+    if stats.skill_basis == "market":
+        add("skills.market_base", stats.skill_base, stats.skill_base)
     for sk in stats.skills:
         add(f"skills:{sk.skill}", {"count": sk.count, "share": sk.share}, sk.count, sk.posting_ids)
     for t in stats.themes:
@@ -139,6 +141,10 @@ def write_brief(state: ScoutState) -> dict:
         "available_stat_refs": {k: v["value"] for k, v in refs.items()},
         "evidence_counts": {k: v["evidence_count"] for k, v in refs.items()},
         "top_skills": [s.skill for s in stats.skills],
+        "skill_basis": (f"Skill counts are market-wide: postings (out of skills.market_base = {stats.skill_base} postings with "
+                        "this job title) whose FULL description mentions the skill. Share = count / skills.market_base."
+                        if stats.skill_basis == "market" else
+                        "Skill counts come from short description snippets of the analysed postings and undercount; say so."),
         "outlook_baseline": stats.outlook.model_dump(),
         "search_was_broadened": stats.broadened,
         "salary_notes": stats.salary.notes,
@@ -223,7 +229,10 @@ def build_brief(state: ScoutState, draft: BriefDraft | None, residual_errors: li
     notes = list(state.get("run_notes", []))
     caveats = [
         "Job postings show employer demand only; there is no candidate-supply data, so the outlook is a demand-side proxy.",
-        "Adzuna returns description snippets (~500 characters), so skill counts likely understate how often skills are required.",
+        (f"Skill shares are market-wide Adzuna full-text counts over {stats.skill_base} postings with this title; only "
+         "candidate skills (from posting text plus a model-suggested list) were measured, so a rare skill may be missing."
+         if stats.skill_basis == "market" else
+         "Adzuna returns description snippets (~500 characters), so skill counts likely understate how often skills are required."),
         "Salary statistics use employer-stated pay only; job-board salary estimates are excluded.",
     ] + stats.salary.notes
 
@@ -288,6 +297,8 @@ def build_brief(state: ScoutState, draft: BriefDraft | None, residual_errors: li
         "salary_p75_annual": s.p75,
         "pay_disclosure_share": s.disclosure_share,
         "salaries_used": s.n_disclosed,
+        "skill_basis": stats.skill_basis,
+        "skill_base_postings": stats.skill_base if stats.skill_basis == "market" else d.n_analysed,
     }
     return MarketBrief(
         role=req.role or "", location=req.location or "", generated_at=datetime.now(timezone.utc), status=status,

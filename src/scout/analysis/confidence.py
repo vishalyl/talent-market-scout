@@ -43,8 +43,11 @@ def confidence_for(stat_ref: str, evidence_count: int, stats: MarketStats) -> tu
             reasons.append("most pay converted from hourly/monthly")
     elif stat_ref.startswith("skills:") or stat_ref.startswith("themes:"):
         # a skill seen in only a small share of postings is directional even when n is large
-        n_rel = max(stats.demand.n_analysed, 1)
-        if evidence_count / n_rel < 0.15 and tag == "High":
+        name = stat_ref.split(":", 1)[1].lower()
+        pool = stats.skills if stat_ref.startswith("skills:") else stats.themes
+        share = next((x.share for x in pool if getattr(x, "skill", getattr(x, "label", "")).lower() == name),
+                     evidence_count / max(stats.demand.n_analysed, 1))
+        if share < 0.15 and tag == "High":
             tag = "Medium"
             reasons.append("appears in under 15% of postings")
     if stats.broadened and tag == "High":

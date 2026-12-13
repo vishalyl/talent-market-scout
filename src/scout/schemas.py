@@ -231,6 +231,11 @@ class MarketStats(BaseModel):
     demand: DemandStats
     salary: SalaryStats
     skills: list[SkillStat] = Field(default_factory=list)
+    # "market": counts are Adzuna full-text matches across all postings with this title (share = count / skill_base);
+    # "snippets": counts from the ~500-char snippets of the analysed postings (share = count / analysed).
+    skill_basis: Literal["market", "snippets"] = "snippets"
+    skill_base: int = 0
+    snippet_skills: list[SkillStat] = Field(default_factory=list)
     themes: list[ThemeStat] = Field(default_factory=list)
     outlook: OutlookSignals
     broadened: bool = False

@@ -43,8 +43,9 @@ def render_markdown(b: MarketBrief) -> str:
         L.append(f"| Matching postings in market (jobs API total) | {k.get('total_matching_postings_in_market'):,} |")
         L.append(f"| Posted in the last 7 days | {_pct(k.get('share_posted_last_7_days'))} |")
         L.append(f"| Distinct employers | {k.get('distinct_employers')} |")
-        L.append(f"| Median salary (annual) | {_money(k.get('salary_median_annual'), cur)} |")
-        L.append(f"| Middle 50% (P25–P75) | {_money(k.get('salary_p25_annual'), cur)} – {_money(k.get('salary_p75_annual'), cur)} |")
+        thin = " (too few salaries to rely on)" if (k.get("salaries_used") or 0) < 5 else ""
+        L.append(f"| Median salary (annual) | {_money(k.get('salary_median_annual'), cur)}{thin} |")
+        L.append(f"| Middle 50% (P25–P75) | {_money(k.get('salary_p25_annual'), cur)} – {_money(k.get('salary_p75_annual'), cur)}{thin} |")
         L.append(f"| Postings disclosing pay | {_pct(k.get('pay_disclosure_share'))} ({k.get('salaries_used')} salaries used) |")
         L.append("")
 
@@ -68,6 +69,11 @@ def render_markdown(b: MarketBrief) -> str:
 
     if b.top_skills:
         L.append("## Most-requested skills\n")
+        if k.get("skill_basis") == "market":
+            L.append(f"_Share of all {k.get('skill_base_postings')} postings with this title whose full description "
+                     "mentions the skill (Adzuna full-text counts)._\n")
+        else:
+            L.append("_Mentions in the ~500-character description snippets of the analysed postings (undercounts)._\n")
         L.append("| Skill | Postings | Share |\n|---|---|---|")
         for s in b.top_skills[:12]:
             L.append(f"| {s.skill} | {s.count} | {_pct(s.share)} |")
