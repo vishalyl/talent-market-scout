@@ -123,7 +123,8 @@ Put the most important skills first in both lists; at most 12 in total are measu
 Use short canonical names as employers write them (e.g. 'SQL', 'Power BI', 'Kubernetes', 'NMC registration',
 'AutoCAD', 'Wound care'). Hard skills, tools, methods and certifications/licences only.
 Never include: perks or benefits (pension, uniform, bonus), shift patterns, soft skills, the profession itself
-('Nursing' for a nurse, 'Engineering' for an engineer), job titles, or generic office software unless central to the role.
+('Nursing' for a nurse, 'Engineering' for an engineer), job titles, generic activity words that match any text
+('automation', 'reporting', 'analysis', 'communication', 'documentation'), or generic office software unless central to the role.
 Prefer names of 3+ characters. These are only candidates: each one is counted against real postings."""
 
 THEME_MERGE = """You merge near-duplicate theme labels from different batches of job postings.
