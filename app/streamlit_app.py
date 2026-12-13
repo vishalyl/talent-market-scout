@@ -140,6 +140,17 @@ def run_graph(inp) -> None:
 
 # ------------------------------------------------------------------ forms
 def clarification_form(payload: dict) -> None:
+    box = st.empty()   # cleared on submit so the form doesn't linger above the progress log
+    with box.container():
+        submitted, answers = _clarification_fields(payload)
+    if submitted:
+        box.empty()
+        st.session_state.pending = None
+        st.success("Answers: " + " · ".join(f"{v}" for v in answers.values() if v))
+        run_graph(Command(resume=answers))
+
+
+def _clarification_fields(payload: dict):
     st.subheader("A few quick questions")
     st.caption(f"Round {payload.get('round', 1)}: answers help the agent search the right market.")
     with st.form("clarify"):
@@ -155,9 +166,7 @@ def clarification_form(payload: dict) -> None:
                                   placeholder="Type here" if not opts else "Used only if you chose Other")
             answers[q["question"]] = typed.strip() if (not opts or choice == OTHER) else choice
         submitted = st.form_submit_button("Submit answers", type="primary")
-    if submitted:
-        st.session_state.pending = None
-        run_graph(Command(resume=answers))
+    return submitted, answers
 
 
 def plan_form(payload: dict) -> None:

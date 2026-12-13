@@ -141,8 +141,9 @@ def write_brief(state: ScoutState) -> dict:
         "available_stat_refs": {k: v["value"] for k, v in refs.items()},
         "evidence_counts": {k: v["evidence_count"] for k, v in refs.items()},
         "top_skills": [s.skill for s in stats.skills],
-        "skill_basis": (f"Skill counts are market-wide: postings (out of skills.market_base = {stats.skill_base} postings with "
-                        "this job title) whose FULL description mentions the skill. Share = count / skills.market_base."
+        "skill_basis": (f"Skill counts are market-wide: how many of all {stats.skill_base} {req.role} postings in the market "
+                        f"mention the skill anywhere in the full description. Share = count / {stats.skill_base}. "
+                        f"Phrase it like 'SQL appears in 48% of the {stats.skill_base} {req.role} postings'."
                         if stats.skill_basis == "market" else
                         "Skill counts come from short description snippets of the analysed postings and undercount; say so."),
         "outlook_baseline": stats.outlook.model_dump(),
