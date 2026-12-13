@@ -348,7 +348,8 @@ with st.sidebar:
 st.title("Talent Market Scout")
 st.caption("Evidence-backed hiring market briefs for a role and location.")
 
-EXAMPLES = ["Data Analyst, Bangalore", "Engineer, Texas", "Registered Nurse, London", "Python Developer, remote"]
+EXAMPLES = ["Software Engineer, Bangalore", "Engineer, Hyderabad", "Sales Executive, Mumbai",
+            "Engineer, Texas", "Registered Nurse, London"]
 
 
 def use_example(text: str) -> None:

@@ -18,7 +18,7 @@ def _p(i, text):
 
 
 def test_clean_candidates_dedupes_and_drops_short():
-    assert clean_candidates(["SQL", "sql", "R", "Go", " Power BI ", "Excel"]) == ["SQL", "Power BI", "Excel"]
+    assert clean_candidates(["SQL", "sql", "R", "Go", " Power BI ", "Excel", ".NET"]) == ["SQL", "Power BI", "Excel", ".NET"]
 
 
 def test_mentions_respects_word_boundaries():

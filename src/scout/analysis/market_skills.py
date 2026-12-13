@@ -25,7 +25,7 @@ def clean_candidates(names: list[str], limit: int = MAX_CANDIDATES) -> list[str]
     out: list[str] = []
     seen: set[str] = set()
     for n in names:
-        n = re.sub(r"\s+", " ", (n or "")).strip(" .,-")
+        n = re.sub(r"\s+", " ", (n or "")).strip(" ,-").rstrip(".")   # keep a leading dot: '.NET'
         key = n.lower()
         if len(n) <= 2 or key in seen or len(n) > 40:
             continue

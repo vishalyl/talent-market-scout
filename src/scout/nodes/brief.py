@@ -98,6 +98,8 @@ def _allowed_numbers(refs: dict[str, dict], stats: MarketStats) -> list[float]:
         walk(r["value"])
         vals.append(float(r["evidence_count"]))
     walk(stats.demand.n_fetched); walk(stats.demand.n_after_dedupe); walk(config.MIN_RELEVANT_POSTINGS)
+    if stats.salary.n_disclosed:
+        vals += [25.0, 50.0, 75.0]   # percentile vocabulary: 'middle 50%', '25th percentile', 'P75'
     return vals
 
 
