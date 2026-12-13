@@ -2,7 +2,7 @@
 
     python evals/run_eval.py clarity              # clarity judge accuracy on evals/clarity_cases.jsonl
     python evals/run_eval.py extraction           # per-posting extraction vs evals/labels.jsonl
-    python evals/run_eval.py extraction --model claude-sonnet-5-5   # compare models
+    python evals/run_eval.py extraction --model gpt-5.4   # compare models
 
 Extraction metrics: skill precision / recall / F1 (after canonicalisation, micro-averaged),
 relevance accuracy, salary-period accuracy (on postings whose gold period is known).

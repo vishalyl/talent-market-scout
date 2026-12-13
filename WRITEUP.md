@@ -20,7 +20,7 @@ A second choice keeps raw data away from the model. The `search_jobs` tool retur
 chooses titles, pages and `title_only`, with a hard cap on tool calls. Broadening is a deterministic ladder because it should
 be predictable and explainable.
 
-Models: OpenAI `gpt-5.4-mini` for judgement (clarity, planning, the fetch agent, the brief) and `gpt-5.4-nano` for high-volume extraction, behind a small provider layer (`llm.py`) that also supports Claude and Gemini. Structured output goes through Pydantic; a lenient base model coerces real-world LLM sloppiness (null lists, near-miss enum values) instead of failing whole batches.
+Models: OpenAI `gpt-5.4-mini` for judgement (clarity, planning, the fetch agent, the brief) and `gpt-5.4-nano` for high-volume extraction, behind a small provider layer (`llm.py`) that also supports Google Gemini. Structured output goes through Pydantic; a lenient base model coerces real-world LLM sloppiness (null lists, near-miss enum values) instead of failing whole batches.
 
 ## Human-in-the-loop
 **Pause 1 (clarification).** `assess_clarity` combines deterministic rules (one-word roles like "Engineer", US states,

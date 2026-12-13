@@ -2,7 +2,7 @@
 
     python scripts/make_samples.py
 
-Requires an LLM key (OPENAI_API_KEY, ANTHROPIC_API_KEY or GOOGLE_API_KEY), ADZUNA_APP_ID and ADZUNA_APP_KEY in .env. The ambiguous run answers the
+Requires an LLM key (OPENAI_API_KEY or GOOGLE_API_KEY), ADZUNA_APP_ID and ADZUNA_APP_KEY in .env. The ambiguous run answers the
 clarifying questions with the scripted answers below (they are recorded in transcript.md).
 """
 from __future__ import annotations

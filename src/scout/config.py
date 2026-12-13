@@ -12,29 +12,26 @@ from dotenv import load_dotenv
 load_dotenv()
 
 # ---------------------------------------------------------------- models
-# Provider: "anthropic", "openai" or "google". Empty = auto-detect from whichever API key is set.
+# Provider: "openai" or "google". Empty = auto-detect from whichever API key is set.
 def _detect_provider() -> str:
     explicit = os.getenv("LLM_PROVIDER", "").strip().lower()
-    if explicit:
+    if explicit in ("openai", "google"):
         return explicit
-    for prov, key in (("anthropic", "ANTHROPIC_API_KEY"), ("openai", "OPENAI_API_KEY"), ("google", "GOOGLE_API_KEY")):
-        if os.getenv(key):
-            return prov
-    return "anthropic"
+    if not os.getenv("OPENAI_API_KEY") and os.getenv("GOOGLE_API_KEY"):
+        return "google"
+    return "openai"
 
 
 LLM_PROVIDER = _detect_provider()
-LLM_KEY_SET = any(os.getenv(k) for k in ("ANTHROPIC_API_KEY", "OPENAI_API_KEY", "GOOGLE_API_KEY"))
+LLM_KEY_SET = any(os.getenv(k) for k in ("OPENAI_API_KEY", "GOOGLE_API_KEY"))
 # Per provider: (primary model for judgement, cheaper model for bulk extraction)
 DEFAULT_MODELS = {
-    "anthropic": ("claude-sonnet-5-5", "claude-haiku-5-5"),
     "openai": ("gpt-5.4-mini", "gpt-5.4-nano"),
     "google": ("gemini-3.5-flash", "gemini-3.5-flash-lite"),
 }
-PRIMARY_MODEL = os.getenv("PRIMARY_MODEL", "") or DEFAULT_MODELS.get(LLM_PROVIDER, DEFAULT_MODELS["anthropic"])[0]
-EXTRACTION_MODEL = os.getenv("EXTRACTION_MODEL", "") or DEFAULT_MODELS.get(LLM_PROVIDER, DEFAULT_MODELS["anthropic"])[1]
+PRIMARY_MODEL = os.getenv("PRIMARY_MODEL", "") or DEFAULT_MODELS[LLM_PROVIDER][0]
+EXTRACTION_MODEL = os.getenv("EXTRACTION_MODEL", "") or DEFAULT_MODELS[LLM_PROVIDER][1]
 FALLBACK_MODEL = os.getenv("FALLBACK_MODEL", "") or None
-ANTHROPIC_BASE_URL = os.getenv("SCOUT_ANTHROPIC_BASE_URL", "") or "https://api.anthropic.com"
 
 # ---------------------------------------------------------------- Adzuna
 ADZUNA_APP_ID = os.getenv("ADZUNA_APP_ID", "")

@@ -330,7 +330,7 @@ with st.sidebar:
     st.button("New run", on_click=new_run, width='stretch')
     if not config.ADZUNA_APP_ID or not config.LLM_KEY_SET:
         missing = [n for n, ok in (("ADZUNA_APP_ID", bool(config.ADZUNA_APP_ID)),
-                                   ("an LLM key (OPENAI/ANTHROPIC/GOOGLE_API_KEY)", config.LLM_KEY_SET)) if not ok]
+                                   ("an LLM key (OPENAI_API_KEY or GOOGLE_API_KEY)", config.LLM_KEY_SET)) if not ok]
         st.warning("Missing API keys: " + ", ".join(missing) + ". Set them in .env.")
     else:
         st.success(f"API keys configured · LLM: {config.LLM_PROVIDER} ({config.PRIMARY_MODEL})")

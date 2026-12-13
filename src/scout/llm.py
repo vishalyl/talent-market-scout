@@ -1,8 +1,7 @@
 """LLM access in one place: model factory, structured output with retry + fallback.
 
-* Structured output uses Anthropic's native JSON-schema output (`method="json_schema"`), not a
-  forced tool call: current Claude models reject forced `tool_choice`, and native structured
-  output is constrained decoding, so the reply always parses.
+* Structured output: OpenAI uses function calling with non-strict schemas (our models have optional
+  fields with defaults); Gemini uses its native response schema. Pydantic validates every reply.
 * `invoke_structured` adds two layers of robustness: on a validation/parse error it retries once
   with the error fed back, then falls back to FALLBACK_MODEL if configured.
 * Tests replace the whole layer with `set_backend()`, so no network is needed.
@@ -27,33 +26,19 @@ class Backend(Protocol):
 
 
 def _chat_model(model: str, max_tokens: int = 8000, effort: str | None = None):
-    """Build a chat model for the configured provider (Anthropic, OpenAI or Google Gemini)."""
-    provider = config.LLM_PROVIDER
-    if provider == "openai":
-        from langchain_openai import ChatOpenAI
-
-        kw: dict[str, Any] = dict(model=model, timeout=120, max_retries=2)
-        if model.startswith(("gpt-5", "o")):
-            # Responses API: reasoning models accept tools + reasoning effort together there.
-            kw["use_responses_api"] = True
-            kw["reasoning"] = {"effort": "none" if effort == "low" else "low"}
-        return ChatOpenAI(**kw)
-    if provider == "google":
+    """Build a chat model for the configured provider (OpenAI or Google Gemini)."""
+    if config.LLM_PROVIDER == "google":
         from langchain_google_genai import ChatGoogleGenerativeAI
 
         return ChatGoogleGenerativeAI(model=model, max_output_tokens=max_tokens, timeout=120, max_retries=2)
-    from langchain_anthropic import ChatAnthropic
+    from langchain_openai import ChatOpenAI
 
-    kwargs: dict[str, Any] = dict(
-        model=model,
-        max_tokens=max_tokens,
-        timeout=120,
-        max_retries=2,
-        base_url=config.ANTHROPIC_BASE_URL,
-    )
-    if effort:
-        kwargs["output_config"] = {"effort": effort}
-    return ChatAnthropic(**kwargs)
+    kw: dict[str, Any] = dict(model=model, timeout=120, max_retries=2)
+    if model.startswith(("gpt-5", "o")):
+        # Responses API: reasoning models accept tools + reasoning effort together there.
+        kw["use_responses_api"] = True
+        kw["reasoning"] = {"effort": "none" if effort == "low" else "low"}
+    return ChatOpenAI(**kw)
 
 
 def _structured_runnable(model_name: str, schema: type[BaseModel], effort: str | None):
@@ -62,9 +47,7 @@ def _structured_runnable(model_name: str, schema: type[BaseModel], effort: str |
         # function calling with non-strict schemas: our models have optional fields with defaults,
         # which OpenAI's strict json_schema mode rejects. Pydantic still validates the result.
         return chat.with_structured_output(schema, method="function_calling", strict=False)
-    # Anthropic: native JSON-schema output (forced tool_choice is rejected by current Claude models).
-    # Gemini: native response schema.
-    return chat.with_structured_output(schema, method="json_schema")
+    return chat.with_structured_output(schema, method="json_schema")   # Gemini: native response schema
 
 
 MODEL_FOR_KIND = {
@@ -74,8 +57,8 @@ MODEL_FOR_KIND = {
 EFFORT_FOR_KIND = {"primary": "medium", "extraction": "low"}
 
 
-class AnthropicBackend:
-    """Real backend (name kept for history): works for any configured provider."""
+class LLMBackend:
+    """Real backend: works for any configured provider."""
 
     def structured(self, schema: type[T], messages: list[BaseMessage], kind: str) -> T:
         model_name = MODEL_FOR_KIND.get(kind, MODEL_FOR_KIND["primary"])()
@@ -110,7 +93,7 @@ _backend: Backend | None = None
 def get_backend() -> Backend:
     global _backend
     if _backend is None:
-        _backend = AnthropicBackend()
+        _backend = LLMBackend()
     return _backend
 
 

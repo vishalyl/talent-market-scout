@@ -57,7 +57,7 @@ flowchart TD
 | `render` | `brief.json`, `brief.md`, `transcript.md`, `postings.jsonl` (audit trail) | no |
 
 LLM column: **primary** = judgement model (default OpenAI `gpt-5.4-mini`), **extraction** = cheap bulk model (default `gpt-5.4-nano`).
-The provider is pluggable: OpenAI, Anthropic Claude or Google Gemini, picked from whichever key is in `.env`.
+The provider is pluggable: OpenAI or Google Gemini, picked from whichever key is in `.env`.
 
 \* small optional LLM calls to merge skill-name spellings and theme labels and to propose candidate skills; all counting is done in code or by Adzuna.
 
@@ -89,7 +89,7 @@ copy .env.example .env          # macOS/Linux: cp .env.example .env
 ```
 
 Fill in `.env`:
-- **One** LLM key: `OPENAI_API_KEY` (platform.openai.com), `ANTHROPIC_API_KEY` (platform.claude.com) or `GOOGLE_API_KEY` (aistudio.google.com, free tier). The provider is detected from whichever key is set; models default per provider (see `config.py`) and can be overridden with `PRIMARY_MODEL` / `EXTRACTION_MODEL`.
+- **One** LLM key: `OPENAI_API_KEY` (platform.openai.com) or `GOOGLE_API_KEY` (aistudio.google.com, free tier). The provider is detected from whichever key is set; models default per provider (see `config.py`) and can be overridden with `PRIMARY_MODEL` / `EXTRACTION_MODEL`.
 - `ADZUNA_APP_ID` and `ADZUNA_APP_KEY`: free key at developer.adzuna.com.
 - Optional: `LANGSMITH_TRACING=true` + `LANGSMITH_API_KEY` to trace every run.
 
