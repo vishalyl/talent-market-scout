@@ -1,108 +1,91 @@
 {
   "role": "Data Analyst",
   "location": "Bangalore",
-  "generated_at": "2026-12-13T06:50:11.554362Z",
+  "generated_at": "2026-12-13T07:04:49.818594Z",
   "status": "ok",
-  "summary": "Bangalore has a fairly active Data Analyst market, with 64 matching postings and 50 analysed in the dataset. The search is fresh, with 20% posted in the last 7 days and a median age of 11.6 days, but pay data is thin because only 3 postings disclosed salary.",
+  "summary": "Hiring for Data Analyst in Bangalore looks active but not huge: there are 64 matching postings in the market, with 43 analysed and 42 distinct employers. The search is current, with 23.3% posted in the last 7 days and 95.3% in the last 30 days, so this is a live market rather than a stale one.",
   "insights": [
     {
-      "statement": "Demand is moving quickly: 20% of postings were added in the last 7 days, and 96% in the last 30 days.",
+      "statement": "Demand is spread across 42 employers, and the top 5 employers account for only 14% of postings.",
       "dimension": "demand",
       "confidence": "High",
-      "evidence_count": 50,
+      "evidence_count": 43,
       "evidence_ids": [
         "5964494066",
-        "5970557610",
-        "5979863810",
+        "5972408749",
         "5983734064",
-        "6000795354",
-        "6000805227"
-      ],
-      "stat_ref": "demand.pct_last_7d"
-    },
-    {
-      "statement": "The postings are relatively fresh, with a median age of 11.6 days.",
-      "dimension": "demand",
-      "confidence": "High",
-      "evidence_count": 50,
-      "evidence_ids": [
-        "5964494066",
-        "5970557610",
-        "5979863810",
-        "5983734064",
-        "6000795354",
-        "6000805227"
-      ],
-      "stat_ref": "demand.median_age_days"
-    },
-    {
-      "statement": "Competition is broad rather than concentrated: 50 distinct employers appear across 50 analysed postings, and the top 5 employers account for only 10%.",
-      "dimension": "demand",
-      "confidence": "High",
-      "evidence_count": 50,
-      "evidence_ids": [
-        "5964494066",
-        "5970557610",
-        "5979863810",
-        "5983734064",
-        "6000795354",
+        "5986479610",
         "6000805227"
       ],
       "stat_ref": "demand.top5_employer_share"
     },
     {
-      "statement": "Agency usage is low, at 4% of postings.",
+      "statement": "Posting flow is strong: 23.3% of listings appeared in the last 7 days and 95.3% in the last 30 days.",
       "dimension": "demand",
       "confidence": "High",
-      "evidence_count": 50,
+      "evidence_count": 43,
       "evidence_ids": [
         "5964494066",
-        "5970557610",
-        "5979863810",
+        "5972408749",
         "5983734064",
-        "6000795354",
+        "5986479610",
         "6000805227"
       ],
-      "stat_ref": "demand.agency_share"
+      "stat_ref": "demand.pct_last_7d"
     },
     {
-      "statement": "Pay transparency is limited: only 3 postings disclosed salary, or 6% of the sample.",
+      "statement": "The analysed postings are recent, with a median age of 9.9 days.",
+      "dimension": "demand",
+      "confidence": "High",
+      "evidence_count": 43,
+      "evidence_ids": [
+        "5964494066",
+        "5972408749",
+        "5983734064",
+        "5986479610",
+        "6000805227"
+      ],
+      "stat_ref": "demand.median_age_days"
+    },
+    {
+      "statement": "Pay data is thin: only 4 salaries were disclosed, or 9.3% of postings, so there is no reliable market salary band to present.",
       "dimension": "compensation",
       "confidence": "High",
-      "evidence_count": 50,
+      "evidence_count": 43,
       "evidence_ids": [
         "5997996462",
         "5987233012",
-        "5964494066"
+        "5964494066",
+        "5989786317"
       ],
       "stat_ref": "salary.disclosure_share"
     },
     {
-      "statement": "The disclosed salaries span from INR 1,100,000 to INR 1,600,000 a year, so there is not enough disclosure to treat this as a full market band.",
+      "statement": "Where pay is disclosed, the salaries run from 1,100,000 to 1,600,000 INR, with a median of 1,475,000 INR and an interquartile range from 1,362,500 to 1,525,000 INR.",
       "dimension": "compensation",
       "confidence": "Low",
-      "evidence_count": 3,
+      "evidence_count": 4,
       "evidence_ids": [
         "5997996462",
         "5987233012",
-        "5964494066"
+        "5964494066",
+        "5989786317"
       ],
-      "stat_ref": "salary.max"
+      "stat_ref": "salary.median"
     },
     {
-      "statement": "SQL is the most common skill, appearing in 30 of the 63 skill-base postings, or 47.6%.",
+      "statement": "SQL appears in 48% of the 63 Data Analyst postings, making it the clearest core skill to screen for.",
       "dimension": "skills",
       "confidence": "High",
       "evidence_count": 30,
       "evidence_ids": [
         "6000805227",
-        "5983734064",
-        "5970557610"
+        "5983734064"
       ],
       "stat_ref": "skills:SQL"
     },
     {
-      "statement": "Power BI (22; 34.9%) and Python (21; 33.3%) are also core requirements, ahead of Excel (18; 28.6%) and Statistics (15; 23.8%).",
+      "statement": "Power BI appears in 35% of the 63 Data Analyst postings, ahead of Python at 33% and Excel at 29%.",
       "dimension": "skills",
       "confidence": "Medium",
       "evidence_count": 22,
@@ -115,7 +98,7 @@
   "recommendations": {
     "job_title": "Data Analyst",
     "salary_band": null,
-    "salary_band_note": "Not enough employer-stated salaries for a band (3 found; need 5).",
+    "salary_band_note": "Not enough employer-stated salaries for a band (4 found; need 5).",
     "lead_skills": [
       "SQL",
       "Power BI",
@@ -126,31 +109,31 @@
     ]
   },
   "hiring_outlook": {
-    "rating": "Competitive",
-    "reason": "Baseline is Competitive, and the signals support that: 64 matching postings, 50 employers, and a fast-moving but fragmented market, while salary disclosure is still only 6%.",
-    "baseline_rating": "Competitive",
+    "rating": "Favourable",
+    "reason": "Baseline is favourable: 64 matching postings, 42 employers competing, and the market is active with 23.3% posted in the last 7 days; the main caveat is thin pay disclosure at 9.3%.",
+    "baseline_rating": "Favourable",
     "signals": {
-      "postings_analysed": 50,
+      "postings_analysed": 43,
       "total_market_postings": 64,
-      "distinct_employers": 50,
-      "pct_posted_last_7d": 0.2,
-      "share_open_over_30d": 0.04,
-      "top5_employer_share": 0.1,
-      "agency_share": 0.04,
-      "pay_disclosure_share": 0.06
+      "distinct_employers": 42,
+      "pct_posted_last_7d": 0.233,
+      "share_open_over_30d": 0.047,
+      "top5_employer_share": 0.14,
+      "agency_share": 0.023,
+      "pay_disclosure_share": 0.093
     }
   },
   "key_numbers": {
-    "relevant_postings_analysed": 50,
+    "relevant_postings_analysed": 43,
     "total_matching_postings_in_market": 64,
-    "share_posted_last_7_days": 0.2,
-    "distinct_employers": 50,
+    "share_posted_last_7_days": 0.233,
+    "distinct_employers": 42,
     "salary_currency": "INR",
-    "salary_median_annual": 1450000.0,
-    "salary_p25_annual": 1275000.0,
+    "salary_median_annual": 1475000.0,
+    "salary_p25_annual": 1362500.0,
     "salary_p75_annual": 1525000.0,
-    "pay_disclosure_share": 0.06,
-    "salaries_used": 3,
+    "pay_disclosure_share": 0.093,
+    "salaries_used": 4,
     "skill_basis": "market",
     "skill_base_postings": 63
   },
@@ -161,8 +144,7 @@
       "share": 0.476,
       "posting_ids": [
         "6000805227",
-        "5983734064",
-        "5970557610"
+        "5983734064"
       ]
     },
     {
@@ -178,9 +160,7 @@
       "count": 21,
       "share": 0.333,
       "posting_ids": [
-        "6000805227",
-        "6000795354",
-        "5970557610"
+        "6000805227"
       ]
     },
     {
@@ -204,26 +184,35 @@
       "posting_ids": []
     },
     {
+      "skill": "Data Modeling",
+      "count": 13,
+      "share": 0.206,
+      "posting_ids": [
+        "6000805227",
+        "5986479610"
+      ]
+    },
+    {
+      "skill": "Databricks",
+      "count": 9,
+      "share": 0.143,
+      "posting_ids": [
+        "5972408749"
+      ]
+    },
+    {
+      "skill": "Data Visualization",
+      "count": 8,
+      "share": 0.127,
+      "posting_ids": [
+        "5986479610"
+      ]
+    },
+    {
       "skill": "ETL",
       "count": 8,
       "share": 0.127,
       "posting_ids": []
-    },
-    {
-      "skill": "Machine Learning",
-      "count": 7,
-      "share": 0.111,
-      "posting_ids": [
-        "5979863810"
-      ]
-    },
-    {
-      "skill": "Power Query",
-      "count": 4,
-      "share": 0.063,
-      "posting_ids": [
-        "5983734064"
-      ]
     },
     {
       "skill": "DAX",
@@ -240,16 +229,18 @@
       "posting_ids": []
     },
     {
-      "skill": "SAS",
+      "skill": "Microsoft SQL Server",
       "count": 1,
       "share": 0.016,
-      "posting_ids": [
-        "6000805227",
-        "6000795354"
-      ]
+      "posting_ids": []
     }
   ],
   "top_employers": [
+    {
+      "name": "Eurofins GSC IT DC",
+      "count": 2,
+      "is_agency": false
+    },
     {
       "name": "3M",
       "count": 1,
@@ -266,27 +257,7 @@
       "is_agency": false
     },
     {
-      "name": "Allegis Global Solutions",
-      "count": 1,
-      "is_agency": true
-    },
-    {
-      "name": "Apna",
-      "count": 1,
-      "is_agency": false
-    },
-    {
-      "name": "AQR Arbitrage",
-      "count": 1,
-      "is_agency": false
-    },
-    {
       "name": "ascendion",
-      "count": 1,
-      "is_agency": false
-    },
-    {
-      "name": "Avnet",
       "count": 1,
       "is_agency": false
     },
@@ -296,7 +267,22 @@
       "is_agency": false
     },
     {
-      "name": "Cisco",
+      "name": "Cushman & Wakefield",
+      "count": 1,
+      "is_agency": false
+    },
+    {
+      "name": "Danaher",
+      "count": 1,
+      "is_agency": false
+    },
+    {
+      "name": "Epsilon",
+      "count": 1,
+      "is_agency": false
+    },
+    {
+      "name": "Euromonitor",
       "count": 1,
       "is_agency": false
     }
@@ -309,14 +295,6 @@
       "location": "Bangalore, Karnataka",
       "created": "2026-12-12",
       "url": "https://www.adzuna.in/details/6000805227"
-    },
-    {
-      "id": "6000795354",
-      "title": "SAS Python Business Analytics Analyst",
-      "company": "Citigroup",
-      "location": "Bangalore, Karnataka",
-      "created": "2026-12-12",
-      "url": "https://www.adzuna.in/details/6000795354"
     },
     {
       "id": "5997996462",
@@ -335,6 +313,14 @@
       "url": "https://www.adzuna.in/details/5987233012"
     },
     {
+      "id": "5986479610",
+      "title": "Data Visualization - Analyst",
+      "company": "JPMorganChase",
+      "location": "Bangalore, Karnataka",
+      "created": "2026-12-02",
+      "url": "https://www.adzuna.in/details/5986479610"
+    },
+    {
       "id": "5983734064",
       "title": "Data Analyst",
       "company": "Smiths Detection",
@@ -343,20 +329,12 @@
       "url": "https://www.adzuna.in/details/5983734064"
     },
     {
-      "id": "5979863810",
-      "title": "Lead Analyst-Analytics",
-      "company": "Mashreq Bank",
+      "id": "5972408749",
+      "title": "Data Analyst",
+      "company": "Aditi Tech Consulting Private Limited",
       "location": "Bangalore, Karnataka",
-      "created": "2026-11-26",
-      "url": "https://www.adzuna.in/details/5979863810"
-    },
-    {
-      "id": "5970557610",
-      "title": "Senior Analyst – Pricing Strategy & Analytics, Python, Sql from 8 years",
-      "company": "Cisco",
-      "location": "Bangalore, Karnataka",
-      "created": "2026-11-18",
-      "url": "https://www.adzuna.in/details/5970557610"
+      "created": "2026-11-20",
+      "url": "https://www.adzuna.in/details/5972408749"
     },
     {
       "id": "5964494066",
@@ -365,34 +343,43 @@
       "location": "Bangalore, Karnataka",
       "created": "2026-11-13",
       "url": "https://www.adzuna.in/details/5964494066"
+    },
+    {
+      "id": "5989786317",
+      "title": "Data Management Analyst",
+      "company": "Weekday",
+      "location": "Bangalore, Karnataka",
+      "created": "2026-12-04",
+      "url": "https://www.adzuna.in/details/5989786317"
     }
   ],
   "run_notes": {
     "questions_and_answers": [],
     "queries_run": [
       "Data Analyst | where=Bangalore | in | 30d | p1 | title_only",
-      "Junior Data Analyst | where=Bangalore | in | 30d | p1 | title_only",
-      "Analytics Analyst | where=Bangalore | in | 30d | p1 | title_only"
+      "Senior Data Analyst | where=Bangalore | in | 30d | p1 | title_only",
+      "Junior Data Analyst | where=Bangalore | in | 30d | p1 | title_only"
     ],
     "search_retries": 0,
-    "postings_fetched": 70,
-    "postings_after_dedupe": 60,
-    "postings_relevant": 50,
-    "postings_analysed": 50,
+    "postings_fetched": 62,
+    "postings_after_dedupe": 46,
+    "postings_relevant": 43,
+    "postings_analysed": 43,
     "assumptions": [],
     "data_caveats": [
       "Job postings show employer demand only; there is no candidate-supply data, so the outlook is a demand-side proxy.",
       "Skill shares are market-wide Adzuna full-text counts over 63 postings with this title; only candidate skills (from posting text plus a model-suggested list) were measured, so a rare skill may be missing.",
       "Salary statistics use employer-stated pay only; job-board salary estimates are excluded.",
-      "Only 3 disclosed salaries: no salary band"
+      "1 salaries parsed from posting text",
+      "Only 4 disclosed salaries: no salary band"
     ],
     "errors": [],
     "notes": [
-      "Search plan: titles=['Data Analyst', 'Junior Data Analyst', 'Analytics Analyst'], where='Bangalore', country=in, last 30 days.",
-      "Fetch round 1: 70 new postings, 60 unique total, 0 outside the target area, 50 with relevant titles (+10 borderline).",
-      "10 of 60 candidate postings were borderline titles judged not relevant; excluded.",
-      "Skill demand measured market-wide: 16 candidate skills counted against all 63 'Data Analyst' postings via Adzuna full-text search (snippets alone undercount).",
-      "Analysed 50 relevant postings: 3 with employer-stated pay, 12 top skills, 0 themes."
+      "Search plan: titles=['Data Analyst', 'Senior Data Analyst', 'Junior Data Analyst'], where='Bangalore', country=in, last 30 days.",
+      "Fetch round 1: 62 new postings, 46 unique total, 0 outside the target area, 41 with relevant titles (+5 borderline).",
+      "3 of 46 candidate postings were borderline titles judged not relevant; excluded.",
+      "Skill demand measured market-wide: 13 candidate skills counted against all 63 'Data Analyst' postings via Adzuna full-text search (snippets alone undercount).",
+      "Analysed 43 relevant postings: 4 with employer-stated pay, 13 top skills, 0 themes."
     ]
   }
 }

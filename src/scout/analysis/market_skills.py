@@ -16,7 +16,7 @@ from typing import Any
 
 from scout.schemas import Posting, SkillStat
 
-MAX_CANDIDATES = 16
+MAX_CANDIDATES = 12    # one Adzuna call each (+1 base); keeps a run well inside the free tier's per-minute limit
 MIN_BASE = 15          # below this the shares are too noisy; keep the snippet counts instead
 
 

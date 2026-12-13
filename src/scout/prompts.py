@@ -117,7 +117,8 @@ ask for. Role: {role} (seniority: {seniority}) in {location}.
 You also get skills an extractor saw in short posting snippets (may contain noise).
 - keep: the genuine ones from that list.
 - rejected: the noise from that list.
-- add: 8-12 MORE that this role commonly requires and that are not in keep. Always fill this.
+- add: 6-10 MORE that this role commonly requires and that are not in keep, most important first. Always fill this.
+Put the most important skills first in both lists; at most 12 in total are measured.
 
 Use short canonical names as employers write them (e.g. 'SQL', 'Power BI', 'Kubernetes', 'NMC registration',
 'AutoCAD', 'Wound care'). Hard skills, tools, methods and certifications/licences only.

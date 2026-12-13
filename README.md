@@ -51,7 +51,7 @@ flowchart TD
 | `collect` | Pulls postings from tool artifacts, de-dupes, filters by location, classifies titles | extraction |
 | `broaden` | **Decision 2.** Deterministic widening ladder (dates, then titles, then location), max 2 | no |
 | `analyze_batch` × N | Parallel `Send` fan-out: relevance, skills, pay phrases, themes per posting | extraction |
-| `aggregate` | **Pure Python:** salary median/IQR, disclosure share, recency, employers, skill counts | no* |
+| `aggregate` | **Pure Python:** salary median/IQR, disclosure share, recency, employers; skill shares from market-wide Adzuna full-text counts | no* |
 | `write_brief` | Prose only, citing pre-computed `stat_ref`s | primary |
 | `validate_brief` | **Decision 3.** Every insight must cite a real stat; every number must match one | no |
 | `render` | `brief.json`, `brief.md`, `transcript.md`, `postings.jsonl` (audit trail) | no |
@@ -59,7 +59,7 @@ flowchart TD
 LLM column: **primary** = judgement model (default OpenAI `gpt-5.4-mini`), **extraction** = cheap bulk model (default `gpt-5.4-nano`).
 The provider is pluggable: OpenAI, Anthropic Claude or Google Gemini, picked from whichever key is in `.env`.
 
-\* small optional LLM calls to merge skill-name spellings and theme labels; all counting is done in code.
+\* small optional LLM calls to merge skill-name spellings and theme labels and to propose candidate skills; all counting is done in code or by Adzuna.
 
 ### Design decisions
 1. **The LLM reads text and code does the maths.** The LLM extracts per-posting facts. Python computes every
@@ -172,12 +172,14 @@ src/scout/
   render_md.py    JSON -> Markdown (template, no LLM)
 app/streamlit_app.py   web UI
 evals/                 clarity + extraction evals against hand labels
-tests/                 81 tests; fake LLM + fake API
+tests/                 85 tests; fake LLM + fake API
 ```
 
 ## Known limitations
 - **Demand-side data only.** Postings show employer demand, not candidate supply, so "Hard to fill" is a proxy.
-- **Adzuna descriptions are ~500-character snippets**, so skill counts understate real requirements.
+- **Adzuna descriptions are ~500-character snippets**, so skill demand is measured market-wide instead: one Adzuna count
+  query per candidate skill (title = role AND full text contains the skill) over all postings with that title. The LLM only
+  proposes candidates; a skill nobody proposed is not measured.
 - **Pay coverage varies by market.** Many postings (especially in India) don't state pay, and Adzuna's estimated
   salaries are deliberately excluded.
 - **Period detection is heuristic** when the text doesn't say "per hour" or "per month".
