@@ -356,9 +356,9 @@ def use_example(text: str) -> None:
     st.session_state.request_text = text
 
 
-ex_cols = st.columns(len(EXAMPLES) + 1)
-ex_cols[0].caption("Try an example:")
-for col, ex in zip(ex_cols[1:], EXAMPLES):
+st.caption("Try an example (India and abroad; Hyderabad and Texas show the clarifying questions):")
+ex_cols = st.columns(len(EXAMPLES))
+for col, ex in zip(ex_cols, EXAMPLES):
     col.button(ex, on_click=use_example, args=(ex,), width='stretch')
 
 with st.form("request_form"):
