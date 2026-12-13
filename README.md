@@ -6,6 +6,8 @@ are open, what they pay, which skills employers want, and how hard the role will
 **Every number in the brief is computed in code from real postings, and each insight carries
 the IDs of the postings behind it.**
 
+**Live demo:** https://joveo-talent-scout.streamlit.app (access code: `joveo-scout-2026`, which protects the API quota)
+
 ```
 "Engineer, Texas"  ──►  🤖 "Which kind of engineer? All of Texas or one city?"  ──►  you answer
       ──►  agent searches the Adzuna jobs API (tool calls), de-duplicates, broadens if thin
