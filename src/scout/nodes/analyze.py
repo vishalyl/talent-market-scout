@@ -188,6 +188,7 @@ def aggregate(state: ScoutState) -> dict:
     skills = count_skills(per_posting, n, extra_map=extra_map, top_n=15)
     snippet_skills = skills
     skill_basis, skill_base = "snippets", 0
+    market_floor = 0
     if n:
         seen_in_snippets = [s.skill for s in skills[:12]]
         cand, _ = safe_structured(SkillCandidates, prompts.SKILL_CANDIDATES.format(
@@ -199,6 +200,10 @@ def aggregate(state: ScoutState) -> dict:
         base, market, errs = measure_market_skills(get_client(), title.lower(), plan.where, plan.country_code,
                                                    plan.max_days_old, names, relevant)
         notes += errs[:3]
+        if base > state.get("total_market_count", 0):
+            # The title-only count for the main title is the most direct market size; it also covers runs where
+            # the main search query failed (e.g. Adzuna 503) and only narrower variants returned counts.
+            market_floor = base
         if market:
             skills, skill_basis, skill_base = market, "market", base
             notes.append(f"Skill demand measured market-wide: {len(names)} candidate skills counted against all "
@@ -235,7 +240,7 @@ def aggregate(state: ScoutState) -> dict:
         n_location_dropped=state.get("n_location_dropped", 0),
         n_relevant=n,
         n_analysed=n,
-        total_market_count=state.get("total_market_count", 0),
+        total_market_count=max(state.get("total_market_count", 0), market_floor),
         pct_last_7d=_pct(sum(1 for a in ages if a <= 7), len(ages)),
         pct_last_30d=_pct(sum(1 for a in ages if a <= 30), len(ages)),
         median_age_days=round(statistics.median(ages), 1) if ages else None,

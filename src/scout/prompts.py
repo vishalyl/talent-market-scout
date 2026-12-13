@@ -66,7 +66,8 @@ Policy:
    Always pass country='{country}' and max_days_old={max_days_old}.
 2. Ask for page 2 of a title only if page 1 returned 50 results that look relevant.
 3. Stop when you have roughly {target} postings across calls, or when results stop being relevant.
-4. If a call returns ERROR, retry at most once with a simpler query, then move on.
+4. If a call returns ERROR, retry it once (HTTP 5xx errors are usually temporary: repeat the same call; otherwise
+   use a simpler query), then move on. Never skip the FIRST (most common) title: it is the core of the market.
 5. Start each title with title_only=true: Adzuna's keyword search matches anywhere in the description and returns
    mostly other jobs (a 'data analyst' keyword search returns data engineers and developers). Only if a title-only
    search returns fewer than 10 postings, repeat that title once with title_only=false.

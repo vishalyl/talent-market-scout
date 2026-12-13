@@ -103,7 +103,7 @@ def test_500_exhausts_retries(client):
     route = respx.get(URL).mock(return_value=httpx.Response(500))
     with pytest.raises(AdzunaError, match="HTTP 500"):
         search(client)
-    assert route.call_count == 3
+    assert route.call_count == 5   # 5 attempts: Adzuna 5xx bursts are usually transient
 
 
 @respx.mock
@@ -119,7 +119,7 @@ def test_timeout_unreachable(client):
     route = respx.get(URL).mock(side_effect=httpx.ReadTimeout("slow"))
     with pytest.raises(AdzunaError, match="unreachable"):
         search(client)
-    assert route.call_count == 3
+    assert route.call_count == 5   # 5 attempts: Adzuna 5xx bursts are usually transient
 
 
 @respx.mock

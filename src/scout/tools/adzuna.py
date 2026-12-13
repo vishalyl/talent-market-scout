@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import threading
 import time
 from datetime import datetime
 from pathlib import Path
@@ -29,6 +30,11 @@ from tenacity import (
 
 from scout import config
 from scout.schemas import Posting
+
+
+_rate_lock = threading.Lock()
+_last_call = 0.0
+_MIN_GAP_S = 0.4
 
 
 class AdzunaError(Exception):
@@ -83,11 +89,18 @@ class AdzunaClient:
     # ------------------------------------------------------------ http
     @retry(
         retry=retry_if_exception(_is_retryable),
-        stop=stop_after_attempt(3),
-        wait=wait_exponential_jitter(initial=1, max=8),
+        stop=stop_after_attempt(5),
+        wait=wait_exponential_jitter(initial=2, max=15),
         reraise=True,
     )
     def _get(self, url: str, params: dict[str, Any]) -> dict:
+        # The fetch agent's tool calls run in parallel; Adzuna answers bursts with 503s, so space calls out.
+        global _last_call
+        with _rate_lock:
+            gap = _MIN_GAP_S - (time.monotonic() - _last_call)
+            if gap > 0:
+                time.sleep(gap)
+            _last_call = time.monotonic()
         resp = self.http.get(url, params=params)
         if resp.status_code == 429:
             retry_after = resp.headers.get("Retry-After")
