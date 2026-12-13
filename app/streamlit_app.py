@@ -171,18 +171,23 @@ def _clarification_fields(payload: dict):
 
 def plan_form(payload: dict) -> None:
     plan = payload["plan"]
-    st.subheader("Review the search plan")
-    if plan.get("rationale"):
-        st.caption(plan["rationale"])
-    with st.form("plan"):
-        titles = st.text_input("Title variants (comma-separated)", ", ".join(plan.get("title_variants", [])))
-        where = st.text_input("Where", plan.get("where", ""))
-        days = st.number_input("Max days old", 1, 365, int(plan.get("max_days_old", 30)))
-        areas = st.text_input("Area keywords (comma-separated)", ", ".join(plan.get("area_keywords", [])))
-        remote = st.checkbox("Include remote postings", bool(plan.get("include_remote", False)))
-        c1, c2 = st.columns(2)
-        approve = c1.form_submit_button("Approve", type="primary")
-        edit = c2.form_submit_button("Approve with edits")
+    box = st.empty()
+    with box.container():
+        st.subheader("Review the search plan")
+        if plan.get("rationale"):
+            st.caption(plan["rationale"])
+        with st.form("plan"):
+            titles = st.text_input("Title variants (comma-separated)", ", ".join(plan.get("title_variants", [])))
+            where = st.text_input("Where", plan.get("where", ""))
+            days = st.number_input("Max days old", 1, 365, int(plan.get("max_days_old", 30)))
+            areas = st.text_input("Area keywords (comma-separated)", ", ".join(plan.get("area_keywords", [])))
+            remote = st.checkbox("Include remote postings", bool(plan.get("include_remote", False)))
+            c1, c2 = st.columns(2)
+            approve = c1.form_submit_button("Approve", type="primary")
+            edit = c2.form_submit_button("Approve with edits")
+    if approve or edit:
+        box.empty()
+        st.success("Plan approved" + (" with your edits" if edit else ""))
     if approve:
         st.session_state.pending = None
         run_graph(Command(resume={"action": "approve"}))
@@ -196,12 +201,13 @@ def plan_form(payload: dict) -> None:
 
 # ------------------------------------------------------------------ result
 def show_brief(brief: MarketBrief) -> None:
-    st.header(f"{brief.role} — {brief.location}")
+    heading = " — ".join(x for x in (brief.role, brief.location) if x) or "No brief produced"
+    st.header(heading)
     if brief.status != "ok":
         st.warning(brief.summary)
         notes = brief.run_notes
         with st.expander("Run notes", expanded=True):
-            for n in notes.notes + notes.data_caveats + notes.errors + notes.assumptions:
+            for n in dict.fromkeys(notes.notes + notes.data_caveats + notes.errors + notes.assumptions):
                 st.markdown(f"- {n}")
         download_buttons(brief)
         return
@@ -282,7 +288,7 @@ def show_brief(brief: MarketBrief) -> None:
                              ("Errors", n.errors), ("Notes", n.notes)):
             if items:
                 st.markdown(f"**{label}**")
-                for it in items:
+                for it in dict.fromkeys(items):
                     st.markdown(f"- {it}")
 
     if brief.evidence:
