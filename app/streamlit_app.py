@@ -200,7 +200,30 @@ def plan_form(payload: dict) -> None:
 
 
 # ------------------------------------------------------------------ result
-def show_brief(brief: MarketBrief) -> None:
+def postings_table(values: dict) -> pd.DataFrame | None:
+    """The relevant postings the agent found, newest first, as a table with links."""
+    by_id = {}
+    for p in values.get("postings") or []:
+        p = p if isinstance(p, dict) else p.model_dump()
+        by_id[p["id"]] = p
+    rows = []
+    for i in values.get("relevant_ids") or []:
+        p = by_id.get(i)
+        if not p:
+            continue
+        lo, hi = p.get("salary_min"), p.get("salary_max")
+        pay = ""
+        if lo and not p.get("salary_is_predicted"):
+            pay = f"{lo:,.0f}" + (f" – {hi:,.0f}" if hi and hi != lo else "")
+        created = p.get("created")
+        rows.append({"Job title": p.get("title"), "Company": p.get("company") or "", "Location": p.get("location"),
+                     "Stated pay": pay, "Posted": str(created)[:10] if created else "", "Link": p.get("url") or None})
+    if not rows:
+        return None
+    return pd.DataFrame(rows).sort_values("Posted", ascending=False)
+
+
+def show_brief(brief: MarketBrief, values: dict | None = None) -> None:
     heading = " — ".join(x for x in (brief.role, brief.location) if x) or "No brief produced"
     st.header(heading)
     if brief.status != "ok":
@@ -291,8 +314,15 @@ def show_brief(brief: MarketBrief) -> None:
                 for it in dict.fromkeys(items):
                     st.markdown(f"- {it}")
 
-    if brief.evidence:
-        with st.expander("Evidence (sample postings)"):
+    jobs = postings_table(values or {})
+    if jobs is not None:
+        st.subheader(f"Job postings found ({len(jobs)})")
+        st.caption("Live postings from the Adzuna jobs API that matched the role and location. "
+                   "Pay is shown only when the employer stated it. Click a link to open the posting.")
+        st.dataframe(jobs, hide_index=True, width='stretch', height=380,
+                     column_config={"Link": st.column_config.LinkColumn("Link", display_text="Open")})
+    elif brief.evidence:
+        with st.expander("Evidence (sample postings)", expanded=True):
             for e in brief.evidence:
                 title = f"{e.get('title')} - {e.get('company') or 'n/a'} ({e.get('location') or ''})"
                 st.markdown(f"- [{title}]({e['url']})" if e.get("url") else f"- {title}")
@@ -391,7 +421,7 @@ if st.session_state.thread_id:
         else:
             brief = to_brief((state.values or {}).get("brief"))
             if brief:
-                show_brief(brief)
+                show_brief(brief, state.values or {})
             elif state.values:
                 st.info("This run has no brief yet.")
     except Exception as e:  # noqa: BLE001
